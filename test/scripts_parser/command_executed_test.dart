@@ -94,6 +94,20 @@ void main() {
       );
     });
 
+    test('compile replaces quotes written around a placeholder', () {
+      final ctx = Context.root();
+      final cmd = CommandExecuted(
+        command: r'''echo "${0}" '${1}' "${name}" "x ${0}"''',
+        context: ctx.next('x'),
+        arguments: ['a b', "it's"],
+        named: {'name': 'c d'},
+      );
+      expect(
+        cmd.compile(),
+        equals(r'''echo 'a b' 'it'\''s' 'c d' "x 'a b'"'''),
+      );
+    });
+
     test('compile quotes arguments with spaces', () {
       final ctx = Context.root();
       final cmd = CommandExecuted(
@@ -124,14 +138,14 @@ void main() {
       expect(cmd.compile(), equals(r"echo 'a&b' '$HOME' '' plain-arg=1"));
     });
 
-    test('compile quotes only arguments after positional ones', () {
+    test('compile quotes positional arguments', () {
       final ctx = Context.root();
       final cmd = CommandExecuted(
-        command: r'echo "${0}"',
+        command: r'echo ${0} --name=${1} ${2}',
         context: ctx.next('x'),
-        arguments: ['a b', 'c d'],
+        arguments: ['a b', 'x;y', 'plain', 'c d'],
       );
-      expect(cmd.compile(), equals("echo \"a b\" 'c d'"));
+      expect(cmd.compile(), equals("echo 'a b' --name='x;y' plain 'c d'"));
     });
 
     test('compile uses the given shell syntax', () {

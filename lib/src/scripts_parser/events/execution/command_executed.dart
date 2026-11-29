@@ -146,22 +146,20 @@ class CommandExecuted extends ExecutionEvent {
 
   String _fill(Shell shell) {
     final names = named.keys.map(RegExp.escape).join('|');
-    final pattern = RegExp(
-      named.isEmpty
-          ? r'\$\{\s*([0-9]+)\s*\}'
-          : '\\\$\\{\\s*(?:([0-9]+)|($names))\\s*\\}',
-    );
+    final key = named.isEmpty ? '([0-9]+)' : '(?:([0-9]+)|($names))';
+    // Quotes written right around a placeholder are replaced with it.
+    final pattern = RegExp('(["\']?)\\\$\\{\\s*$key\\s*\\}\\1');
     return command.replaceAllMapped(pattern, (match) {
-      final digits = match[1];
-      if (digits == null) return shell.quote(named[match[2]!]!);
+      final digits = match[2];
+      if (digits == null) return shell.quote(named[match[3]!]!);
       final index = int.parse(digits);
       if (index >= arguments.length) {
         throw RpsUsageException(
-          'The script "$path" defines a positional argument ${match[0]}, '
+          'The script "$path" defines a positional argument \${$index}, '
           'but ${arguments.length} positional argument(s) are given.',
         );
       }
-      return arguments[index];
+      return shell.quote(arguments[index]);
     });
   }
 
