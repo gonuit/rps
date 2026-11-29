@@ -39,7 +39,7 @@ class RunCommand {
     final source = await _getScriptsSource();
     final parser = ScriptsParser(source: source, platform: _platform);
 
-    final events = parser.getCommandsToExecute(
+    final events = parser.resolve(
       scriptPath(parser, arguments),
     );
 

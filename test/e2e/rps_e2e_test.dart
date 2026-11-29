@@ -444,7 +444,7 @@ void main() {
       final listed = await _runProcess(['ls'], ci: true);
       final failed = await _runProcess(['nonexistent'], ci: true);
 
-      expect(listed.stdout, contains('Commands'));
+      expect(listed.stdout, contains('Scripts:'));
       expect(listed.stdout, isNot(contains('\x1B')));
       expect(failed.stderr, contains('Error!'));
       expect(failed.stderr, isNot(contains('\x1B')));

@@ -60,7 +60,7 @@ Future<_Run> _run(
   final events = ScriptsParser(
     source: MockedScriptSource(scripts),
     platform: const FakePlatform(),
-  ).getCommandsToExecute(arguments);
+  ).resolve(arguments);
   await ScriptRunner(
     executor: executor,
     console: Console(sink: output, ansi: false),
@@ -94,7 +94,7 @@ scripts:
       final events = ScriptsParser(
         source: MockedScriptSource(scripts),
         platform: const FakePlatform(),
-      ).getCommandsToExecute(['build']);
+      ).resolve(['build']);
       await expectLater(
         ScriptRunner(
           executor: executor,
@@ -150,7 +150,7 @@ scripts:
         final events = ScriptsParser(
           source: MockedScriptSource(scripts),
           platform: const FakePlatform(),
-        ).getCommandsToExecute(arguments);
+        ).resolve(arguments);
         try {
           await ScriptRunner(
             executor: executor,
@@ -192,7 +192,7 @@ scripts:
         final events = ScriptsParser(
           source: MockedScriptSource(scripts),
           platform: const FakePlatform(),
-        ).getCommandsToExecute(['broken']);
+        ).resolve(['broken']);
 
         await expectLater(
           ScriptRunner(

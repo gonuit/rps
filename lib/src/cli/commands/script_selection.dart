@@ -24,13 +24,13 @@ class ScriptSelectionCommand {
     final console = runner.console;
     final source = await _getScriptsSource();
     final parser = ScriptsParser(source: source, platform: _platform);
-    final commands = parser.listCommands();
+    final commands = parser.listScripts();
 
     if (commands.isEmpty) {
       throw RpsException('No scripts found.');
     }
 
-    final selected = selectCommand(console, runner.prompt, commands);
+    final selected = selectScript(console, runner.prompt, commands);
 
     console.writeln('${boldGreen('>')} ${selected.path}');
     console.writeln('${boldGreen(r'$')} ${bold(selected.summary)}\n');
@@ -71,7 +71,7 @@ class ScriptSelectionCommand {
 }
 
 /// Prompts the user to select a command from the given [commands] list.
-ScriptInfo selectCommand(
+ScriptInfo selectScript(
   Console console,
   Prompt prompt,
   List<ScriptInfo> commands,

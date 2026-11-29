@@ -19,7 +19,7 @@ class LsCommand {
   Future<void> run(Console console, {bool json = false}) async {
     final source = await _getScriptsSource();
     final parser = ScriptsParser(source: source, platform: _platform);
-    final commands = parser.listCommands();
+    final commands = parser.listScripts();
     if (json) {
       console.writeln(const JsonEncoder.withIndent('  ').convert({
         'scripts': [
@@ -59,7 +59,7 @@ class LsCommand {
       return;
     }
     if (commands.isNotEmpty) {
-      console.writeln('${bold('Commands')}:');
+      console.writeln('${bold('Scripts')}:');
       for (final command in commands) {
         console
           ..write('  ')

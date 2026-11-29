@@ -61,7 +61,7 @@ void sharedE2eTests(RpsRunner run) {
       final output = stripAnsi(result.stdout);
 
       expect(result.exitCode, equals(0));
-      expect(output, contains('Commands'));
+      expect(output, contains('Scripts:'));
       expect(output, contains('run'));
       expect(output, contains('gen'));
       expect(output, contains('target'));
@@ -381,7 +381,7 @@ void sharedE2eTests(RpsRunner run) {
       final result = await run(['ls'], ci: true);
 
       expect(result.exitCode, equals(0));
-      expect(stripAnsi(result.stdout), contains('Commands'));
+      expect(stripAnsi(result.stdout), contains('Scripts:'));
     });
 
     test('hooks work in CI', () async {

@@ -9,7 +9,7 @@ sealed class Shell {
   /// Returns the shell for [interpreter], or the default one of [platform].
   factory Shell.of(Interpreter? interpreter, Platform platform) {
     if (!platform.isWindows && interpreter is WindowsInterpreter) {
-      throw RpsException(
+      throw RpsConfigException(
         'The Windows interpreter cannot be used '
         'on ${platform.operatingSystem}.',
       );
@@ -17,7 +17,7 @@ sealed class Shell {
     if (!platform.isLinux &&
         !platform.isMacOS &&
         interpreter is UnixInterpreter) {
-      throw RpsException(
+      throw RpsConfigException(
         'The Unix interpreter cannot be used on ${platform.operatingSystem}.',
       );
     }

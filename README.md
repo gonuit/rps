@@ -64,7 +64,7 @@ scripts:
 Then type `rps ls` to preview all of them:
 
 ```
-Commands:
+Scripts:
   build web (flutter build web --flavor production -t lib/main.dart)
     Builds a web application
   build android (flutter build apk --flavor production -t lib/main.dart)

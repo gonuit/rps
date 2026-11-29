@@ -71,7 +71,7 @@ void main() {
   group('LsCommand', () {
     test('prints a readable list by default', () async {
       final sink = await _ls();
-      expect(sink.lines.first, equals('Commands:'));
+      expect(sink.lines.first, equals('Scripts:'));
       expect(sink.lines, contains('  hello (echo hello)'));
     });
 

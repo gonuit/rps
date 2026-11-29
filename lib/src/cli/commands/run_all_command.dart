@@ -5,8 +5,6 @@ class RunAllCommand {
   /// Runs the commands of the scripts.
   final ScriptRunner runner;
 
-  static const _interrupted = 130;
-
   /// Whether the packages after a failed one still run.
   final bool continueOnError;
 
@@ -29,7 +27,7 @@ class RunAllCommand {
         _fs = fs,
         _platform = platform;
 
-  List<ExecutionEvent>? _resolve(
+  List<ExecutionEvent>? _resolveNode(
     WorkspacePackage package,
     List<String> arguments,
   ) {
@@ -47,14 +45,14 @@ class RunAllCommand {
     );
     final path = RunCommand.scriptPath(parser, arguments);
     if (!parser.defines(path)) return null;
-    return parser.getCommandsToExecute(path);
+    return parser.resolve(path);
   }
 
   List<(WorkspacePackage, List<ExecutionEvent>)> _plan(List<String> arguments) {
     final plans = <(WorkspacePackage, List<ExecutionEvent>)>[];
     for (final package in _workspace.packages) {
       try {
-        final events = _resolve(package, arguments);
+        final events = _resolveNode(package, arguments);
         if (events == null || events.isEmpty) continue;
         runner.validate(events);
         plans.add((package, events));
@@ -122,7 +120,8 @@ class RunAllCommand {
         failed.add(package.name);
         exitCode ??= error.exitCode;
         // An interrupted run does not go on to the next package.
-        if (continueOnError && error.exitCode != _interrupted) continue;
+        final interrupted = error.exitCode == ExitCodes.interrupted;
+        if (continueOnError && !interrupted) continue;
         notRun = [for (final (rest, _) in plans.skip(index + 1)) rest.name];
         break;
       }

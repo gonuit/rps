@@ -46,13 +46,13 @@ scripts:
 ''';
 
 void main() {
-  group('ScriptsParser.listCommands', () {
+  group('ScriptsParser.listScripts', () {
     test('lists simple commands', () {
       final parser = ScriptsParser(
         source: MockedScriptSource(_simpleScripts),
         platform: const FakePlatform(),
       );
-      final commands = parser.listCommands();
+      final commands = parser.listScripts();
       final names = commands.map((c) => c.path).toList();
 
       expect(names, contains('echo'));
@@ -64,7 +64,7 @@ void main() {
         source: MockedScriptSource(_simpleScripts),
         platform: const FakePlatform(),
       );
-      final commands = parser.listCommands();
+      final commands = parser.listScripts();
       final desc = commands.firstWhere((c) => c.path == 'with-desc');
 
       expect(desc.description, equals('A described command'));
@@ -75,7 +75,7 @@ void main() {
         source: MockedScriptSource(_simpleScripts),
         platform: const FakePlatform(),
       );
-      final commands = parser.listCommands();
+      final commands = parser.listScripts();
       final cmd = commands.firstWhere((c) => c.path == 'platform-script');
 
       expect(cmd.command, equals('echo mac'));
@@ -86,7 +86,7 @@ void main() {
         source: MockedScriptSource(_simpleScripts),
         platform: const FakePlatform.linux(),
       );
-      final commands = parser.listCommands();
+      final commands = parser.listScripts();
       final cmd = commands.firstWhere((c) => c.path == 'platform-script');
 
       expect(cmd.command, equals('echo linux'));
@@ -97,7 +97,7 @@ void main() {
         source: MockedScriptSource(_simpleScripts),
         platform: const FakePlatform.windows(),
       );
-      final commands = parser.listCommands();
+      final commands = parser.listScripts();
       final cmd = commands.firstWhere((c) => c.path == 'platform-script');
 
       expect(cmd.command, equals('echo win'));
@@ -113,7 +113,7 @@ void main() {
           operatingSystem: 'fuchsia',
         ),
       );
-      final commands = parser.listCommands();
+      final commands = parser.listScripts();
       final cmd = commands.firstWhere((c) => c.path == 'platform-script');
 
       expect(cmd.command, equals('echo default'));
@@ -124,7 +124,7 @@ void main() {
         source: MockedScriptSource(_simpleScripts),
         platform: const FakePlatform(),
       );
-      final commands = parser.listCommands();
+      final commands = parser.listScripts();
       final cmd = commands.firstWhere((c) => c.path == 'platform-no-match');
 
       expect(cmd.errors, isNotEmpty);
@@ -135,20 +135,20 @@ void main() {
         source: MockedScriptSource(_simpleScripts),
         platform: const FakePlatform(),
       );
-      final commands = parser.listCommands();
+      final commands = parser.listScripts();
       final cmd = commands.firstWhere((c) => c.path == 'invalid-value');
 
       expect(cmd.errors, isNotEmpty);
     });
   });
 
-  group('ScriptsParser.getCommandsToExecute', () {
+  group('ScriptsParser.resolve', () {
     test('resolves simple command', () {
       final parser = ScriptsParser(
         source: MockedScriptSource(_simpleScripts),
         platform: const FakePlatform(),
       );
-      final events = parser.getCommandsToExecute(['echo']);
+      final events = parser.resolve(['echo']);
 
       expect(events, hasLength(1));
       expect(events.first, isA<CommandExecuted>());
@@ -160,7 +160,7 @@ void main() {
         source: MockedScriptSource(_missingScripts),
         platform: const FakePlatform(),
       );
-      final events = parser.getCommandsToExecute(['build', 'android', 'apk']);
+      final events = parser.resolve(['build', 'android', 'apk']);
 
       expect(events, hasLength(1));
       expect((events.first as CommandExecuted).command, equals('echo apk'));
@@ -171,7 +171,7 @@ void main() {
         source: MockedScriptSource(_simpleScripts),
         platform: const FakePlatform.linux(),
       );
-      final events = parser.getCommandsToExecute(['platform-script']);
+      final events = parser.resolve(['platform-script']);
 
       expect(events, hasLength(1));
       expect((events.first as CommandExecuted).command, equals('echo linux'));
@@ -184,7 +184,7 @@ void main() {
       );
 
       expect(
-        () => parser.getCommandsToExecute(['build', 'android']),
+        () => parser.resolve(['build', 'android']),
         throwsA(isA<RpsException>()),
       );
     });
@@ -196,7 +196,7 @@ void main() {
       );
 
       expect(
-        () => parser.getCommandsToExecute(['nonexistent']),
+        () => parser.resolve(['nonexistent']),
         throwsA(isA<RpsException>().having(
           (e) => e.message,
           'message',
@@ -218,7 +218,7 @@ scripts:
       );
 
       expect(
-        () => parser.getCommandsToExecute(['build', 'foo']),
+        () => parser.resolve(['build', 'foo']),
         throwsA(isA<RpsException>().having(
           (e) => e.message,
           'message',
@@ -237,7 +237,7 @@ scripts:
       );
 
       expect(
-        () => parser.getCommandsToExecute(['ref']),
+        () => parser.resolve(['ref']),
         throwsA(isA<RpsException>().having(
           (e) => e.message,
           'message',
@@ -255,7 +255,7 @@ scripts:
         platform: const FakePlatform(),
       );
 
-      final events = parser.getCommandsToExecute(['test', 'x']);
+      final events = parser.resolve(['test', 'x']);
       expect(events, hasLength(1));
       expect((events.single as CommandExecuted).compile(), 'rps --all test x');
     });
@@ -273,18 +273,18 @@ scripts:
         platform: const FakePlatform(),
       );
 
-      final events = parser.getCommandsToExecute(['gb', 'apk', '--release']);
+      final events = parser.resolve(['gb', 'apk', '--release']);
       expect((events.first as CommandReferenced).command, 'build apk');
       expect(
         (events.last as CommandExecuted).compile(),
         'echo built apk --release',
       );
       expect(
-        () => parser.getCommandsToExecute(['gb']),
+        () => parser.resolve(['gb']),
         throwsA(isA<RpsUsageException>()),
       );
       expect(
-        () => parser.getCommandsToExecute(['hooked']),
+        () => parser.resolve(['hooked']),
         throwsA(isA<RpsConfigException>()),
       );
     });
@@ -299,7 +299,7 @@ scripts:
         platform: const FakePlatform(),
       );
 
-      final events = parser.getCommandsToExecute(['trail']);
+      final events = parser.resolve(['trail']);
       expect((events.last as CommandExecuted).compile(), 'echo');
     });
 
@@ -310,7 +310,7 @@ scripts:
       );
 
       expect(
-        () => parser.getCommandsToExecute(['a']),
+        () => parser.resolve(['a']),
         throwsA(isA<RpsConfigException>()),
       );
     });
@@ -327,14 +327,14 @@ scripts:
         platform: const FakePlatform(),
       );
 
-      final commands = parser.listCommands();
+      final commands = parser.listScripts();
       expect(commands.first.errors, equals([r'Unknown key: "$befor".']));
       expect(commands.last.errors, isEmpty);
       expect(
-        () => parser.getCommandsToExecute(['build', 'apk']),
+        () => parser.resolve(['build', 'apk']),
         throwsA(isA<RpsConfigException>()),
       );
-      expect(parser.getCommandsToExecute(['ok']), hasLength(1));
+      expect(parser.resolve(['ok']), hasLength(1));
     });
 
     test(r'commands use the nearest $cwd', () {
@@ -356,7 +356,7 @@ scripts:
       );
 
       List<String?> directories(List<String> arguments) => parser
-          .getCommandsToExecute(arguments)
+          .resolve(arguments)
           .whereType<CommandExecuted>()
           .map((e) => e.settings.cwd)
           .toList();
@@ -372,7 +372,7 @@ scripts:
       );
       expect(directories(['app', 'ref']), equals(['packages/app', 'root-dir']));
       expect(
-        parser.listCommands().map((e) => e.workingDirectory),
+        parser.listScripts().map((e) => e.workingDirectory),
         equals([
           'root-dir',
           'packages/app',
@@ -401,10 +401,8 @@ scripts:
         platform: const FakePlatform(),
       );
 
-      List<CommandExecuted> commands(List<String> arguments) => parser
-          .getCommandsToExecute(arguments)
-          .whereType<CommandExecuted>()
-          .toList();
+      List<CommandExecuted> commands(List<String> arguments) =>
+          parser.resolve(arguments).whereType<CommandExecuted>().toList();
 
       final [build, after] = commands(['app', 'build']);
       expect(build.settings.env, {'A': 'root', 'B': 'app', 'C': 'build'});
@@ -439,7 +437,7 @@ scripts:
       );
 
       test('resolves steps and references in order', () {
-        final events = parser.getCommandsToExecute(['release', 'apk', 'v1']);
+        final events = parser.resolve(['release', 'apk', 'v1']);
         final commands = events
             .whereType<CommandExecuted>()
             .map((e) => (e.compile(), e.step))
@@ -461,7 +459,7 @@ scripts:
 
       test('rejects additional arguments', () {
         expect(
-          () => parser.getCommandsToExecute(['release', 'apk', 'v1', 'more']),
+          () => parser.resolve(['release', 'apk', 'v1', 'more']),
           throwsA(isA<RpsUsageException>().having(
             (e) => e.message,
             'message',
@@ -475,12 +473,12 @@ scripts:
 
       test('requires the arguments used by the steps', () {
         expect(
-          () => parser.getCommandsToExecute(['release']),
+          () => parser.resolve(['release']),
           throwsA(isA<RpsUsageException>()),
         );
         expect(
           () => parser
-              .getCommandsToExecute(['release', 'apk'])
+              .resolve(['release', 'apk'])
               .whereType<CommandExecuted>()
               .map((e) => e.compile())
               .toList(),
@@ -490,11 +488,11 @@ scripts:
 
       test('reports a gap in positional arguments', () {
         expect(
-          parser.listCommands().last.errors.single,
+          parser.listScripts().last.errors.single,
           contains(r'unused positional argument(s): ${1}'),
         );
         expect(
-          () => parser.getCommandsToExecute(['gap', 'a', 'b', 'c']),
+          () => parser.resolve(['gap', 'a', 'b', 'c']),
           throwsA(isA<RpsConfigException>()),
         );
       });
@@ -522,7 +520,7 @@ scripts:
       );
 
       String compile(List<String> arguments) => parser
-          .getCommandsToExecute(arguments)
+          .resolve(arguments)
           .whereType<CommandExecuted>()
           .map((e) => e.compile())
           .join(' && ');
@@ -602,7 +600,7 @@ scripts:
 
       test('lists the declared arguments', () {
         expect(
-          parser.listCommands().first.declaredArguments.map((a) => a.name),
+          parser.listScripts().first.declaredArguments.map((a) => a.name),
           equals(['flavor', 'target']),
         );
       });
@@ -630,7 +628,7 @@ scripts:
       );
 
       List<String> questions(List<String> arguments) => parser
-          .getCommandsToExecute(arguments)
+          .resolve(arguments)
           .whereType<ConfirmationRequired>()
           .map((e) => '${e.path}: ${e.message}')
           .toList();
@@ -640,7 +638,7 @@ scripts:
         equals(['db reset: Run the script "db reset"?']),
       );
       expect(
-        parser.getCommandsToExecute(['db', 'reset']).first,
+        parser.resolve(['db', 'reset']).first,
         isA<ConfirmationRequired>(),
       );
       expect(
@@ -652,7 +650,7 @@ scripts:
       );
       expect(questions(['safe']), isEmpty);
       expect(
-        parser.listCommands().map((e) => e.confirmation),
+        parser.listScripts().map((e) => e.confirmation),
         equals([
           'Run the script "db reset"?',
           'Drop everything?',
@@ -683,7 +681,7 @@ scripts:
       );
 
       test('resolves every branch on its own', () {
-        final events = parser.getCommandsToExecute(['verify', 'unit']);
+        final events = parser.resolve(['verify', 'unit']);
         final parallel = events.whereType<ParallelExecuted>().single;
 
         expect(
@@ -717,7 +715,7 @@ scripts:
 
       test('rejects additional arguments', () {
         expect(
-          () => parser.getCommandsToExecute(['verify', 'unit', 'more']),
+          () => parser.resolve(['verify', 'unit', 'more']),
           throwsA(isA<RpsUsageException>()),
         );
       });
@@ -739,7 +737,7 @@ scripts:
       );
 
       expect(
-        () => parser.getCommandsToExecute(['a']),
+        () => parser.resolve(['a']),
         throwsA(isA<RpsConfigException>().having(
           (e) => e.message,
           'message',
@@ -747,7 +745,7 @@ scripts:
         )),
       );
       expect(
-        () => parser.getCommandsToExecute(['build', 'apk']),
+        () => parser.resolve(['build', 'apk']),
         throwsA(isA<RpsConfigException>()),
       );
     });
@@ -766,7 +764,7 @@ scripts:
       );
 
       final commands = parser
-          .getCommandsToExecute(['build'])
+          .resolve(['build'])
           .whereType<CommandExecuted>()
           .map((e) => e.command);
       expect(commands, equals(['echo clean', 'echo build', 'echo clean']));
@@ -783,7 +781,7 @@ scripts:
         source: MockedScriptSource(scripts),
         platform: const FakePlatform(),
       );
-      final events = parser.getCommandsToExecute([]);
+      final events = parser.resolve([]);
 
       expect(events, hasLength(1));
       expect((events.first as CommandExecuted).command,
@@ -805,7 +803,7 @@ scripts:
       );
 
       expect(
-        () => parser.getCommandsToExecute(['no-match']),
+        () => parser.resolve(['no-match']),
         throwsA(isA<RpsException>()),
       );
     });

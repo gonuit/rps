@@ -29,7 +29,7 @@ void main(List<String> args) {
       // The reader of the output is gone, for example in `rps ls | head -1`.
       if (error is FileSystemException &&
           _brokenPipe.contains(error.osError?.errorCode)) {
-        exit(141);
+        exit(ExitCodes.closedOutput);
       }
       Error.throwWithStackTrace(error, stackTrace);
     },

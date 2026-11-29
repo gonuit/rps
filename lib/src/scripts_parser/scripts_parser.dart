@@ -78,7 +78,7 @@ class ScriptsParser {
   ScriptNode _analyze() => _root;
 
   /// Lists all scripts of the scripts source.
-  List<ScriptInfo> listCommands() {
+  List<ScriptInfo> listScripts() {
     final root = _analyze();
     return _listCommands(root, Context.root(), const [], _settings).toList();
   }
@@ -129,7 +129,7 @@ class ScriptsParser {
   }
 
   /// Resolves [arguments] into an ordered list of execution events.
-  List<ExecutionEvent> getCommandsToExecute(List<String> arguments) {
+  List<ExecutionEvent> resolve(List<String> arguments) {
     final root = _analyze();
     var context = Context.root();
     ScriptNode? node = root;
@@ -141,10 +141,11 @@ class ScriptsParser {
       scope = scope.enter(root);
     }
 
-    return _resolve(root, node, context, arguments, const [], scope).toList();
+    return _resolveNode(root, node, context, arguments, const [], scope)
+        .toList();
   }
 
-  Iterable<ExecutionEvent> _resolve(
+  Iterable<ExecutionEvent> _resolveNode(
     ScriptNode root,
     ScriptNode? node,
     Context context,
@@ -239,7 +240,7 @@ class ScriptsParser {
           );
         }
         final child = node.children[nextKey];
-        yield* _resolve(
+        yield* _resolveNode(
           root,
           child,
           context.next(nextKey),
@@ -422,7 +423,7 @@ class ScriptsParser {
     );
 
     // Ref should start from root.
-    yield* _resolve(
+    yield* _resolveNode(
       root,
       root,
       context.reference(),

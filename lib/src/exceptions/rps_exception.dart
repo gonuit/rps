@@ -8,6 +8,12 @@ abstract final class ExitCodes {
 
   /// A problem in the `pubspec.yaml` or `rps.yaml` file.
   static const config = 78;
+
+  /// A script stopped with Ctrl-C.
+  static const interrupted = 130;
+
+  /// The reader of the output closed it, as in `rps ls | head -1`.
+  static const closedOutput = 141;
 }
 
 /// General-purpose exception for rps errors.
