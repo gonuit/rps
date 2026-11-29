@@ -382,7 +382,7 @@ empty:
       );
     });
 
-    test('ignores special keys that are not strings', () {
+    test('reports hooks and descriptions that are not strings', () {
       final root = _analyze(r'''
 build:
   $before: 5
@@ -393,7 +393,49 @@ build:
 
       expect(build.before, isNull);
       expect(build.description, isNull);
-      expect(build.error, isNull);
+      expect(
+        build.error,
+        equals(
+          'The "\$before" key must be a string.\n'
+          'The "\$description" key must be a string.',
+        ),
+      );
+    });
+
+    test(
+        'reports misspelled platform keys and platform scripts of a wrong type',
+        () {
+      final root = _analyze(r'''
+typo:
+  $script:
+    $linx: echo linux
+    $default: echo default
+list:
+  $script:
+    $default: [a, b]
+''') as ScriptGroup;
+
+      expect(
+        root.children['typo']!.error,
+        startsWith(r'Unknown platform key: "$linx".'),
+      );
+      expect(
+        root.children['list']!.error,
+        equals('The platform script must be a string.'),
+      );
+    });
+
+    test(r'reports $default outside of $script', () {
+      final root = _analyze(r'''
+group:
+  $default: echo default
+  build: echo build
+''') as ScriptGroup;
+
+      expect(
+        root.children['group']!.error,
+        equals(r'The "$default" key can be used only inside "$script".'),
+      );
     });
   });
 }

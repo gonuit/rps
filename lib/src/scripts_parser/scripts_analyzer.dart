@@ -18,6 +18,13 @@ class ScriptsAnalyzer {
     return _node(scripts, const []);
   }
 
+  static const _platformKeys = {
+    r'$windows',
+    r'$linux',
+    r'$macos',
+    ScriptsParser.defaultScriptKey,
+  };
+
   ScriptNode _node(dynamic value, List<String> path) {
     if (value is String) {
       return Script(command: value);
@@ -37,8 +44,15 @@ class ScriptsAnalyzer {
       );
     }
 
-    final before = _string(value[ScriptsParser.beforeKey]);
-    final after = _string(value[ScriptsParser.afterKey]);
+    if (value.containsKey(ScriptsParser.defaultScriptKey)) {
+      errors.add(
+        'The "${ScriptsParser.defaultScriptKey}" key can be used only '
+        'inside "${ScriptsParser.scriptKey}".',
+      );
+    }
+
+    final before = _text(value, ScriptsParser.beforeKey, errors);
+    final after = _text(value, ScriptsParser.afterKey, errors);
     final cwd = _cwd(value, errors);
     final env = _env(value[ScriptsParser.envKey], errors);
     final envFiles = _envFiles(value[ScriptsParser.envFileKey], errors);
@@ -101,7 +115,7 @@ class ScriptsAnalyzer {
       args: _args(value[ScriptsParser.argsKey], errors),
       confirm: _confirm(confirm, errors),
       confirmMessage: confirm is String ? confirm : null,
-      description: _string(value[ScriptsParser.descriptionKey]),
+      description: _text(value, ScriptsParser.descriptionKey, errors),
       before: before,
       after: after,
       cwd: cwd,
@@ -119,9 +133,22 @@ class ScriptsAnalyzer {
     }
 
     final platformKey = '\$${_platform.operatingSystem}';
+    final unknown = script.keys
+        .map((key) => '$key')
+        .where((key) => !_platformKeys.contains(key) && key != platformKey);
+    if (unknown.isNotEmpty) {
+      errors.add(
+        'Unknown platform key: ${unknown.map((key) => '"$key"').join(', ')}. '
+        'Supported keys: ${_platformKeys.map((key) => '"$key"').join(', ')}.',
+      );
+    }
     final command =
         script[platformKey] ?? script[ScriptsParser.defaultScriptKey];
     if (command is String) return command;
+    if (command != null) {
+      errors.add('The platform script must be a string.');
+      return '-';
+    }
     errors.add(
       'No platform script key for the command: "${path.join(' ')}". '
       'Consider adding the key for the current '
@@ -224,7 +251,12 @@ class ScriptsAnalyzer {
   String? _join(List<String> errors) =>
       errors.isEmpty ? null : errors.join('\n');
 
-  String? _string(dynamic value) => value is String ? value : null;
+  String? _text(Map<dynamic, dynamic> node, String key, List<String> errors) {
+    final value = node[key];
+    if (value == null || value is String) return value as String?;
+    errors.add('The "$key" key must be a string.');
+    return null;
+  }
 
   String _invalidType(dynamic value) => 'Invalid command. Cannot use type '
       '${value.runtimeType} ($value) as a command.';

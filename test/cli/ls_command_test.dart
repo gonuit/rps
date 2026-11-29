@@ -20,7 +20,7 @@ scripts:
     apk: echo apk
   plat:
     $script:
-      $nope: echo nope
+      $windows: echo windows
 ''';
 
 const _noKeys = {
