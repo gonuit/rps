@@ -41,9 +41,10 @@ Future<int> runCli(
     }
 
     final cur = fs.currentDirectoryPath;
-    final RpsYaml? rpsYaml =
+    // Read only when an action needs it, so help works with a broken file.
+    late final RpsYaml? rpsYaml =
         RpsYaml.exists(cur, fs: fs) ? RpsYaml.load(cur, fs: fs) : null;
-    final config = rpsYaml?.data ?? const RpsYamlData();
+    late final config = rpsYaml?.data ?? const RpsYamlData();
 
     ScriptsSource getScriptSource() {
       if (rpsYaml != null && rpsYaml.hasScripts) {
@@ -53,8 +54,8 @@ Future<int> runCli(
       }
     }
 
-    final shell = Shell.of(config.getInterpreter(platform), platform);
-    final runner = ScriptRunner(
+    late final shell = Shell.of(config.getInterpreter(platform), platform);
+    late final runner = ScriptRunner(
       executor: executor ?? Executor(shell: shell),
       console: out,
       errors: errors,

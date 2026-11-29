@@ -169,6 +169,19 @@ void main() {
       });
     });
 
+    test('a broken rps.yaml fails with 78 but leaves help working', () async {
+      const yaml = 'name: app\nscripts:\n  a: dart --version\n';
+      final list = await _runIn(yaml, ['ls'], rpsYaml: '- broken');
+      final help = await _runIn(yaml, ['--help'], rpsYaml: '- broken');
+      final typo = await _runIn(yaml, ['ls'], rpsYaml: 'script:\n  a: x\n');
+
+      expect(list.exitCode, equals(78));
+      expect(list.stderr, contains('must contain a map of keys'));
+      expect(help.exitCode, equals(0), reason: '${help.stderr}');
+      expect(typo.exitCode, equals(78));
+      expect(typo.stderr, contains('Unknown key "script"'));
+    });
+
     group('workspace', () {
       const where = "import 'dart:io';\n"
           'void main(List<String> args) {\n'
