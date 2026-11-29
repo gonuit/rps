@@ -1,4 +1,4 @@
-import 'package:rps/rps.dart';
+import 'package:rps/src/rps.dart';
 import 'package:yaml/yaml.dart';
 
 class FakeScriptSource implements ScriptsSource {

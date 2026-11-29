@@ -1,5 +1,5 @@
 import 'package:args/args.dart';
-import 'package:rps/rps.dart';
+import 'package:rps/src/rps.dart';
 
 /// What rps is asked to do.
 enum RpsAction {

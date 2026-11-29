@@ -1,7 +1,7 @@
 import 'dart:async';
 
 import 'package:collection/collection.dart';
-import 'package:rps/rps.dart';
+import 'package:rps/src/rps.dart';
 
 /// The `run` command that executes a script defined in pubspec.yaml.
 class RunCommand {

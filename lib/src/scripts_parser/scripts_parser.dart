@@ -1,5 +1,5 @@
 import 'package:collection/collection.dart';
-import 'package:rps/rps.dart';
+import 'package:rps/src/rps.dart';
 
 /// Parses and resolves scripts from a [ScriptsSource].
 class ScriptsParser {

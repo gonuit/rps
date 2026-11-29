@@ -3,7 +3,7 @@ import 'dart:io';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:pub_semver/pub_semver.dart';
-import 'package:rps/rps.dart';
+import 'package:rps/src/rps.dart';
 import 'package:rps/src/config/rps_config.dart';
 import 'package:rps/src/update_check/clock.dart';
 import 'package:rps/src/update_check/pub_dev_api.dart';

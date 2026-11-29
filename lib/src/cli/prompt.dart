@@ -1,6 +1,6 @@
 import 'dart:io' as io;
 
-import 'package:rps/rps.dart';
+import 'package:rps/src/rps.dart';
 
 /// Asks the user for a line of text.
 abstract interface class Prompt {

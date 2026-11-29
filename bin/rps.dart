@@ -2,9 +2,7 @@ import 'dart:async';
 import 'dart:io';
 
 import 'package:rps/rps.dart';
-import 'package:rps/src/cli/cli_runner.dart';
-import 'package:rps/src/update_check/clock.dart';
-import 'package:rps/src/utils/environment.dart';
+import 'package:rps/src/rps.dart' show ExitCodes;
 
 // EPIPE, and ERROR_BROKEN_PIPE and ERROR_NO_DATA on Windows.
 const _brokenPipe = {32, 109, 232};
@@ -12,15 +10,7 @@ const _brokenPipe = {32, 109, 232};
 void main(List<String> args) {
   runZonedGuarded(
     () async {
-      final exitCode = await runCli(
-        args,
-        console: Console(sink: stdout),
-        errorSink: stderr,
-        environment: const SystemEnvironment(),
-        platform: const SystemPlatform(),
-        fs: const SystemFileSystem(),
-        clock: const SystemClock(),
-      );
+      final exitCode = await runRps(args);
       await stdout.flush();
       await stderr.flush();
       exit(exitCode);

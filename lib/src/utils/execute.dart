@@ -2,7 +2,7 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io' as io;
 
-import 'package:rps/rps.dart';
+import 'package:rps/src/rps.dart';
 
 /// Receives the output of a command that runs without a terminal.
 class CommandOutput {

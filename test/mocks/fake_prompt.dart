@@ -1,4 +1,4 @@
-import 'package:rps/rps.dart';
+import 'package:rps/src/rps.dart';
 
 class FakePrompt implements Prompt {
   FakePrompt([List<String> answers = const []]) : _answers = [...answers];

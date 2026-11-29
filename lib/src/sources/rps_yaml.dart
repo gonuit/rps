@@ -1,5 +1,5 @@
 import 'package:path/path.dart' as p;
-import 'package:rps/rps.dart';
+import 'package:rps/src/rps.dart';
 import 'package:rps/src/models/rps_yaml_data.dart';
 import 'package:rps/src/utils/yaml_file.dart';
 

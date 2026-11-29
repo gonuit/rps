@@ -1,5 +1,5 @@
 import 'package:meta/meta.dart';
-import 'package:rps/rps.dart';
+import 'package:rps/src/rps.dart';
 
 /// Base class for all script execution events.
 @immutable

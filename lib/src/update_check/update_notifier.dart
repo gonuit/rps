@@ -1,6 +1,6 @@
 import 'dart:async';
 
-import 'package:rps/rps.dart';
+import 'package:rps/src/rps.dart';
 import 'package:rps/src/update_check/clock.dart';
 import 'package:rps/src/update_check/pub_dev_api.dart';
 import 'package:rps/src/update_check/update_check_result.dart';

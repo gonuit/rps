@@ -1,4 +1,4 @@
-import 'package:rps/rps.dart';
+import 'package:rps/src/rps.dart';
 
 /// An execution event of a script that asks for confirmation before it runs.
 class ConfirmationRequired extends ExecutionEvent {

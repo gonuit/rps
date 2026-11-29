@@ -1,4 +1,4 @@
-import 'package:rps/rps.dart';
+import 'package:rps/src/rps.dart';
 
 /// A script as shown in lists: where it is, what it runs and what it needs.
 class ScriptInfo {

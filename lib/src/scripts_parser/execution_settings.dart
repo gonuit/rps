@@ -1,4 +1,4 @@
-import 'package:rps/rps.dart';
+import 'package:rps/src/rps.dart';
 
 /// Where and how the commands of a script run.
 class ExecutionSettings {

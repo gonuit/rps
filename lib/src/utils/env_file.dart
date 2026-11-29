@@ -1,4 +1,4 @@
-import 'package:rps/rps.dart';
+import 'package:rps/src/rps.dart';
 
 /// Reads variables from the [content] of an env file named [path].
 Map<String, String> parseEnvFile(String content, {required String path}) {

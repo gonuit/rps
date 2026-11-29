@@ -1,6 +1,6 @@
 import 'dart:convert';
 
-import 'package:rps/rps.dart';
+import 'package:rps/src/rps.dart';
 import 'package:rps/src/cli/commands/list.dart';
 import 'package:test/test.dart';
 

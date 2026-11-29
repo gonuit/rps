@@ -1,4 +1,4 @@
-import 'package:rps/rps.dart';
+import 'package:rps/src/rps.dart';
 
 /// Updates rps to the latest version.
 Future<void> upgrade(Console console, Platform platform) async {

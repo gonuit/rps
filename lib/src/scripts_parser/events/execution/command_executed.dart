@@ -1,4 +1,4 @@
-import 'package:rps/rps.dart';
+import 'package:rps/src/rps.dart';
 
 /// A positional argument placeholder parsed from a command string.
 class PositionalArgument {

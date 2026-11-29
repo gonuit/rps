@@ -1,4 +1,4 @@
-import 'package:rps/rps.dart';
+import 'package:rps/src/rps.dart';
 import '../mocks/fake_platform.dart';
 import 'package:test/test.dart';
 

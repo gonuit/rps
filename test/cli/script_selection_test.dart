@@ -1,4 +1,4 @@
-import 'package:rps/rps.dart';
+import 'package:rps/src/rps.dart';
 import 'package:rps/src/cli/commands/script_selection.dart';
 import 'package:test/test.dart';
 

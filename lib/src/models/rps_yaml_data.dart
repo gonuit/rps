@@ -1,4 +1,4 @@
-import 'package:rps/rps.dart';
+import 'package:rps/src/rps.dart';
 import 'package:rps/src/models/interpreter.dart';
 
 /// Parsed data from the rps.yaml configuration file.

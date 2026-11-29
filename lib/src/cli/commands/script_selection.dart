@@ -1,6 +1,6 @@
 import 'dart:async';
 
-import 'package:rps/rps.dart';
+import 'package:rps/src/rps.dart';
 
 /// Command that presents an interactive script selection menu.
 class ScriptSelectionCommand {

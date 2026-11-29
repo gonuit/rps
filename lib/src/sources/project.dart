@@ -1,4 +1,4 @@
-import 'package:rps/rps.dart';
+import 'package:rps/src/rps.dart';
 import 'package:rps/src/models/rps_yaml_data.dart';
 
 /// The rps setup of the project in a directory.

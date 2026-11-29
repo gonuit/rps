@@ -1,4 +1,4 @@
-import 'package:rps/rps.dart';
+import 'package:rps/src/rps.dart';
 import 'package:rps/src/models/interpreter.dart';
 import 'package:rps/src/models/rps_yaml_data.dart';
 import 'package:test/test.dart';

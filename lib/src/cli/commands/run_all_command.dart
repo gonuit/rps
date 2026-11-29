@@ -1,4 +1,4 @@
-import 'package:rps/rps.dart';
+import 'package:rps/src/rps.dart';
 
 /// Runs a script in every package of a pub workspace that defines it.
 class RunAllCommand {

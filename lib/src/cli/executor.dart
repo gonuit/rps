@@ -1,4 +1,4 @@
-import 'package:rps/rps.dart' as rps;
+import 'package:rps/src/rps.dart' as rps;
 
 /// Runs commands in the configured shell.
 class Executor {

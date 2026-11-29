@@ -1,5 +1,5 @@
 import 'package:path/path.dart' as p;
-import 'package:rps/rps.dart';
+import 'package:rps/src/rps.dart';
 
 /// A package that belongs to a pub workspace.
 class WorkspacePackage {

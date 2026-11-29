@@ -1,4 +1,4 @@
-import 'package:rps/rps.dart';
+import 'package:rps/src/rps.dart';
 
 /// One of the commands that a script runs at the same time.
 class ParallelBranch {

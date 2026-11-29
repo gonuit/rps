@@ -1,4 +1,4 @@
-import 'package:rps/rps.dart';
+import 'package:rps/src/rps.dart';
 
 /// An execution event representing a reference to another script (via `rps`).
 class CommandReferenced extends ExecutionEvent {

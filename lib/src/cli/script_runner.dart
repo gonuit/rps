@@ -3,7 +3,7 @@ import 'dart:io' as io;
 import 'dart:math' as math;
 
 import 'package:path/path.dart' as p;
-import 'package:rps/rps.dart';
+import 'package:rps/src/rps.dart';
 import 'package:rps/src/utils/env_file.dart';
 
 class _Cancelled implements Exception {

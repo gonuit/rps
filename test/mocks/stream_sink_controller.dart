@@ -1,6 +1,6 @@
 import 'dart:convert';
 
-import 'package:rps/rps.dart';
+import 'package:rps/src/rps.dart';
 
 class StreamSinkController implements StringSink {
   StreamSinkController();

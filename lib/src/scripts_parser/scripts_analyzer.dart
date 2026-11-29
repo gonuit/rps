@@ -1,4 +1,4 @@
-import 'package:rps/rps.dart';
+import 'package:rps/src/rps.dart';
 
 /// Turns the raw `scripts` value into a tree of [ScriptNode]s.
 class ScriptsAnalyzer {
