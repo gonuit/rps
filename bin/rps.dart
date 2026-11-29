@@ -6,6 +6,9 @@ import 'package:rps/src/cli/cli_runner.dart';
 import 'package:rps/src/update_check/clock.dart';
 import 'package:rps/src/utils/environment.dart';
 
+// EPIPE, and ERROR_BROKEN_PIPE and ERROR_NO_DATA on Windows.
+const _brokenPipe = {32, 109, 232};
+
 void main(List<String> args) {
   runZonedGuarded(
     () async {
@@ -24,7 +27,10 @@ void main(List<String> args) {
     },
     (error, stackTrace) {
       // The reader of the output is gone, for example in `rps ls | head -1`.
-      if (error is FileSystemException) exit(141);
+      if (error is FileSystemException &&
+          _brokenPipe.contains(error.osError?.errorCode)) {
+        exit(141);
+      }
       Error.throwWithStackTrace(error, stackTrace);
     },
   );
