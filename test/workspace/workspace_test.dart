@@ -100,6 +100,19 @@ void main() {
       expect(_paths(workspace), equals(['c', 'a', 'b']));
     });
 
+    test('skips a broken pubspec above the project', () {
+      final workspace = _find(
+        {
+          '/pubspec.yaml': 'name: root\nworkspace: [ws/app]',
+          '/ws/pubspec.yaml': '- broken',
+          '/ws/app/pubspec.yaml': _pubspec('app'),
+        },
+        cwd: '/ws/app',
+      );
+
+      expect(_paths(workspace), equals(['ws/app']));
+    });
+
     test('fails outside of a workspace', () {
       expect(
         () => _find({'/ws/pubspec.yaml': 'name: plain'}),

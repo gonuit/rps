@@ -43,11 +43,18 @@ class Workspace {
 
   /// Finds the workspace of the current directory or the nearest one above.
   factory Workspace.find(FileSystem fs) {
-    var directory = fs.currentDirectoryPath;
+    final start = fs.currentDirectoryPath;
+    var directory = start;
     while (true) {
       if (fs.fileExists(p.join(directory, Pubspec.filename))) {
-        final pubspec = Pubspec.load(directory, fs: fs);
-        if (pubspec.parsed[_key] != null) {
+        Pubspec? pubspec;
+        try {
+          pubspec = Pubspec.load(directory, fs: fs);
+        } on RpsConfigException {
+          // A broken file above the project is not a reason to fail.
+          if (directory == start) rethrow;
+        }
+        if (pubspec != null && pubspec.parsed[_key] != null) {
           return Workspace._load(directory, pubspec, fs);
         }
       }
