@@ -1,10 +1,10 @@
 import 'package:rps/rps.dart';
 import 'package:yaml/yaml.dart';
 
-class MockedScriptSource implements ScriptsSource {
+class FakeScriptSource implements ScriptsSource {
   final String pubspecContent;
 
-  MockedScriptSource(this.pubspecContent);
+  FakeScriptSource(this.pubspecContent);
 
   @override
   dynamic getScripts() {

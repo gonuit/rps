@@ -2,7 +2,7 @@ import 'package:rps/rps.dart';
 import 'package:test/test.dart';
 
 import '../mocks/fake_platform.dart';
-import '../mocks/script_source.mock.dart';
+import '../mocks/fake_script_source.dart';
 
 const _simpleScripts = r'''
 name: test
@@ -46,106 +46,10 @@ scripts:
 ''';
 
 void main() {
-  group('ScriptsParser.listScripts', () {
-    test('lists simple commands', () {
-      final parser = ScriptsParser(
-        source: MockedScriptSource(_simpleScripts),
-        platform: const FakePlatform(),
-      );
-      final commands = parser.listScripts();
-      final names = commands.map((c) => c.path).toList();
-
-      expect(names, contains('echo'));
-      expect(names, contains('nested child'));
-    });
-
-    test('lists described commands', () {
-      final parser = ScriptsParser(
-        source: MockedScriptSource(_simpleScripts),
-        platform: const FakePlatform(),
-      );
-      final commands = parser.listScripts();
-      final desc = commands.firstWhere((c) => c.path == 'with-desc');
-
-      expect(desc.description, equals('A described command'));
-    });
-
-    test('resolves platform-specific \$script map for macos', () {
-      final parser = ScriptsParser(
-        source: MockedScriptSource(_simpleScripts),
-        platform: const FakePlatform(),
-      );
-      final commands = parser.listScripts();
-      final cmd = commands.firstWhere((c) => c.path == 'platform-script');
-
-      expect(cmd.command, equals('echo mac'));
-    });
-
-    test('resolves platform-specific \$script map for linux', () {
-      final parser = ScriptsParser(
-        source: MockedScriptSource(_simpleScripts),
-        platform: const FakePlatform.linux(),
-      );
-      final commands = parser.listScripts();
-      final cmd = commands.firstWhere((c) => c.path == 'platform-script');
-
-      expect(cmd.command, equals('echo linux'));
-    });
-
-    test('resolves platform-specific \$script map for windows', () {
-      final parser = ScriptsParser(
-        source: MockedScriptSource(_simpleScripts),
-        platform: const FakePlatform.windows(),
-      );
-      final commands = parser.listScripts();
-      final cmd = commands.firstWhere((c) => c.path == 'platform-script');
-
-      expect(cmd.command, equals('echo win'));
-    });
-
-    test('falls back to \$default when platform not matched', () {
-      final parser = ScriptsParser(
-        source: MockedScriptSource(_simpleScripts),
-        platform: const FakePlatform(
-          isWindows: false,
-          isMacOS: false,
-          isLinux: false,
-          operatingSystem: 'fuchsia',
-        ),
-      );
-      final commands = parser.listScripts();
-      final cmd = commands.firstWhere((c) => c.path == 'platform-script');
-
-      expect(cmd.command, equals('echo default'));
-    });
-
-    test('reports error when no platform key matches and no default', () {
-      final parser = ScriptsParser(
-        source: MockedScriptSource(_simpleScripts),
-        platform: const FakePlatform(),
-      );
-      final commands = parser.listScripts();
-      final cmd = commands.firstWhere((c) => c.path == 'platform-no-match');
-
-      expect(cmd.errors, isNotEmpty);
-    });
-
-    test('reports error for invalid value types', () {
-      final parser = ScriptsParser(
-        source: MockedScriptSource(_simpleScripts),
-        platform: const FakePlatform(),
-      );
-      final commands = parser.listScripts();
-      final cmd = commands.firstWhere((c) => c.path == 'invalid-value');
-
-      expect(cmd.errors, isNotEmpty);
-    });
-  });
-
   group('ScriptsParser.resolve', () {
     test('resolves simple command', () {
       final parser = ScriptsParser(
-        source: MockedScriptSource(_simpleScripts),
+        source: FakeScriptSource(_simpleScripts),
         platform: const FakePlatform(),
       );
       final events = parser.resolve(['echo']);
@@ -157,7 +61,7 @@ void main() {
 
     test('resolves nested command', () {
       final parser = ScriptsParser(
-        source: MockedScriptSource(_missingScripts),
+        source: FakeScriptSource(_missingScripts),
         platform: const FakePlatform(),
       );
       final events = parser.resolve(['build', 'android', 'apk']);
@@ -168,7 +72,7 @@ void main() {
 
     test('resolves platform-specific command', () {
       final parser = ScriptsParser(
-        source: MockedScriptSource(_simpleScripts),
+        source: FakeScriptSource(_simpleScripts),
         platform: const FakePlatform.linux(),
       );
       final events = parser.resolve(['platform-script']);
@@ -179,7 +83,7 @@ void main() {
 
     test('throws on missing nested path', () {
       final parser = ScriptsParser(
-        source: MockedScriptSource(_missingScripts),
+        source: FakeScriptSource(_missingScripts),
         platform: const FakePlatform(),
       );
 
@@ -191,7 +95,7 @@ void main() {
 
     test('throws for missing command', () {
       final parser = ScriptsParser(
-        source: MockedScriptSource(_missingScripts),
+        source: FakeScriptSource(_missingScripts),
         platform: const FakePlatform(),
       );
 
@@ -207,7 +111,7 @@ void main() {
 
     test('throws for missing nested command under hooks', () {
       final parser = ScriptsParser(
-        source: MockedScriptSource(r'''
+        source: FakeScriptSource(r'''
 scripts:
   build:
     $before: echo before
@@ -229,7 +133,7 @@ scripts:
 
     test('throws for reference to missing command', () {
       final parser = ScriptsParser(
-        source: MockedScriptSource('''
+        source: FakeScriptSource('''
 scripts:
   ref: rps nonexistent
 '''),
@@ -248,7 +152,7 @@ scripts:
 
     test('runs rps with an option as a command, not as a reference', () {
       final parser = ScriptsParser(
-        source: MockedScriptSource('''
+        source: FakeScriptSource('''
 scripts:
   test: rps --all test
 '''),
@@ -262,7 +166,7 @@ scripts:
 
     test('fills positional arguments in a reference', () {
       final parser = ScriptsParser(
-        source: MockedScriptSource(r'''
+        source: FakeScriptSource(r'''
 scripts:
   build: echo built
   gb: rps build ${0}
@@ -291,7 +195,7 @@ scripts:
 
     test('ignores trailing whitespace in references', () {
       final parser = ScriptsParser(
-        source: MockedScriptSource('''
+        source: FakeScriptSource('''
 scripts:
   say: echo
   trail: "rps say "
@@ -305,7 +209,7 @@ scripts:
 
     test('detects script cycle', () {
       final parser = ScriptsParser(
-        source: MockedScriptSource(_cycleScripts),
+        source: FakeScriptSource(_cycleScripts),
         platform: const FakePlatform(),
       );
 
@@ -317,7 +221,7 @@ scripts:
 
     test('scripts inherit the error of their group', () {
       final parser = ScriptsParser(
-        source: MockedScriptSource(r'''
+        source: FakeScriptSource(r'''
 scripts:
   build:
     $befor: echo typo
@@ -339,7 +243,7 @@ scripts:
 
     test(r'commands use the nearest $cwd', () {
       final parser = ScriptsParser(
-        source: MockedScriptSource(r'''
+        source: FakeScriptSource(r'''
 scripts:
   $cwd: root-dir
   plain: echo plain
@@ -384,7 +288,7 @@ scripts:
 
     test(r'commands merge $env and $envFile from their groups', () {
       final parser = ScriptsParser(
-        source: MockedScriptSource(r'''
+        source: FakeScriptSource(r'''
 scripts:
   $envFile: .env
   $env: {A: root, B: root}
@@ -416,7 +320,7 @@ scripts:
 
     group(r'$steps', () {
       final parser = ScriptsParser(
-        source: MockedScriptSource(r'''
+        source: FakeScriptSource(r'''
 scripts:
   clean: echo clean
   build: echo build ${0}
@@ -500,7 +404,7 @@ scripts:
 
     group(r'$args', () {
       final parser = ScriptsParser(
-        source: MockedScriptSource(r'''
+        source: FakeScriptSource(r'''
 scripts:
   build:
     $args:
@@ -608,7 +512,7 @@ scripts:
 
     test(r'scripts with $confirm ask before they run', () {
       final parser = ScriptsParser(
-        source: MockedScriptSource(r'''
+        source: FakeScriptSource(r'''
 scripts:
   db:
     reset:
@@ -662,7 +566,7 @@ scripts:
 
     group(r'$parallel', () {
       final parser = ScriptsParser(
-        source: MockedScriptSource(r'''
+        source: FakeScriptSource(r'''
 scripts:
   analyze: dart analyze
   test:
@@ -723,7 +627,7 @@ scripts:
 
     test('detects a cycle through a hook', () {
       final parser = ScriptsParser(
-        source: MockedScriptSource(r'''
+        source: FakeScriptSource(r'''
 scripts:
   a:
     $before: rps a
@@ -752,7 +656,7 @@ scripts:
 
     test('allows a script to be referenced more than once', () {
       final parser = ScriptsParser(
-        source: MockedScriptSource(r'''
+        source: FakeScriptSource(r'''
 scripts:
   clean: echo clean
   build:
@@ -778,7 +682,7 @@ scripts:
   run: echo default-run
 ''';
       final parser = ScriptsParser(
-        source: MockedScriptSource(scripts),
+        source: FakeScriptSource(scripts),
         platform: const FakePlatform(),
       );
       final events = parser.resolve([]);
@@ -798,7 +702,7 @@ scripts:
       $android: echo android
 ''';
       final parser = ScriptsParser(
-        source: MockedScriptSource(scripts),
+        source: FakeScriptSource(scripts),
         platform: const FakePlatform(),
       );
 

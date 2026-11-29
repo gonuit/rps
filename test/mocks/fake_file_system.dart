@@ -1,3 +1,5 @@
+import 'dart:io' show FileSystemException;
+
 import 'package:rps/src/utils/file_system.dart';
 
 class FakeFileSystem implements FileSystem {
@@ -6,10 +8,14 @@ class FakeFileSystem implements FileSystem {
   final String _currentDirectoryPath;
   final List<String> writtenFiles = [];
 
+  /// Makes every write fail, as on a read-only disk.
+  final bool readOnly;
+
   FakeFileSystem({
     Map<String, String>? files,
     Map<String, List<String>>? directories,
     String currentDirectoryPath = '/project',
+    this.readOnly = false,
   })  : files = {
           for (final entry in (files ?? {}).entries)
             _normalize(entry.key): entry.value,
@@ -50,6 +56,7 @@ class FakeFileSystem implements FileSystem {
 
   @override
   void writeFile(String path, String contents) {
+    if (readOnly) throw const FileSystemException('Read-only file system');
     writtenFiles.add(_normalize(path));
     files[_normalize(path)] = contents;
   }

@@ -3,7 +3,7 @@ import '../mocks/fake_platform.dart';
 import 'package:test/test.dart';
 
 import '../mocks/fake_executor.dart';
-import '../mocks/script_source.mock.dart';
+import '../mocks/fake_script_source.dart';
 import '../mocks/stream_sink_controller.dart';
 
 void main() {
@@ -19,7 +19,7 @@ scripts:
     Future<List<String>> execute(List<String> arguments) async {
       final executions = <String>[];
       final run = RunCommand(
-        getScriptsSource: () => MockedScriptSource(scripts),
+        getScriptsSource: () => FakeScriptSource(scripts),
         runner: ScriptRunner(
           executor: FakeExecutor(executions: executions),
           console: Console(sink: StringBuffer()),
@@ -72,7 +72,7 @@ scripts:
       executions = [];
       sink = StreamSinkController();
       return RunCommand(
-        getScriptsSource: () => MockedScriptSource(scripts),
+        getScriptsSource: () => FakeScriptSource(scripts),
         runner: ScriptRunner(
           executor: FakeExecutor(exitCode: 1, executions: executions),
           console: Console(sink: sink, ansi: false),

@@ -3,7 +3,7 @@ import 'package:test/test.dart';
 
 import '../mocks/fake_executor.dart';
 import '../mocks/fake_platform.dart';
-import '../mocks/script_source.mock.dart';
+import '../mocks/fake_script_source.dart';
 import '../mocks/stream_sink_controller.dart';
 
 const mockedPubspecYaml = r'''
@@ -57,7 +57,7 @@ void main() {
 
   group('run command', () {
     final run = RunCommand(
-      getScriptsSource: () => MockedScriptSource(mockedPubspecYaml),
+      getScriptsSource: () => FakeScriptSource(mockedPubspecYaml),
       runner: ScriptRunner(
         executor: FakeExecutor(executions: executions),
         console: Console(sink: consoleSink),

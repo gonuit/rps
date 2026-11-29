@@ -1,18 +1,10 @@
 import 'dart:convert';
-import 'dart:io';
 
 import 'package:pub_semver/pub_semver.dart';
 import 'package:rps/src/config/rps_config.dart';
 import 'package:test/test.dart';
 
 import '../mocks/fake_file_system.dart';
-
-class _ReadOnlyFileSystem extends FakeFileSystem {
-  @override
-  void writeFile(String path, String contents) {
-    throw const FileSystemException('Read-only file system');
-  }
-}
 
 void main() {
   group('RpsConfig', () {
@@ -70,7 +62,7 @@ void main() {
     });
 
     test('loads in-memory config when the directory is read-only', () {
-      final config = RpsConfig.load('/pkg', fs: _ReadOnlyFileSystem());
+      final config = RpsConfig.load('/pkg', fs: FakeFileSystem(readOnly: true));
 
       expect(config.data.latestVersion, isNull);
     });

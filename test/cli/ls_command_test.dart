@@ -5,7 +5,7 @@ import 'package:rps/src/cli/commands/list.dart';
 import 'package:test/test.dart';
 
 import '../mocks/fake_platform.dart';
-import '../mocks/script_source.mock.dart';
+import '../mocks/fake_script_source.dart';
 import '../mocks/stream_sink_controller.dart';
 
 const _scripts = r'''
@@ -61,7 +61,7 @@ Future<StreamSinkController> _ls({
 }) async {
   final sink = StreamSinkController();
   await LsCommand(
-    getScriptsSource: () => MockedScriptSource(scripts),
+    getScriptsSource: () => FakeScriptSource(scripts),
     platform: const FakePlatform(),
   ).run(Console(sink: sink, ansi: false), json: json);
   return sink;
@@ -214,7 +214,7 @@ void main() {
     test('prints an empty list as JSON when there are no scripts', () async {
       final sink = StreamSinkController();
       await LsCommand(
-        getScriptsSource: () => MockedScriptSource('scripts: {}'),
+        getScriptsSource: () => FakeScriptSource('scripts: {}'),
         platform: const FakePlatform(),
       ).run(Console(sink: sink), json: true);
 

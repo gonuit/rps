@@ -5,7 +5,7 @@ import 'package:test/test.dart';
 import '../mocks/fake_executor.dart';
 import '../mocks/fake_platform.dart';
 import '../mocks/fake_prompt.dart';
-import '../mocks/script_source.mock.dart';
+import '../mocks/fake_script_source.dart';
 
 const _scripts = r'''
 scripts:
@@ -37,7 +37,7 @@ Future<(FakeExecutor, FakePrompt, String)> _select(
       prompt: prompt,
       interactive: true,
     ),
-    getScriptsSource: () => MockedScriptSource(scripts),
+    getScriptsSource: () => FakeScriptSource(scripts),
     platform: const FakePlatform(),
   ).run();
   return (executor, prompt, output.toString());

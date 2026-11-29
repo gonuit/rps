@@ -5,7 +5,7 @@ import '../mocks/fake_executor.dart';
 import '../mocks/fake_file_system.dart';
 import '../mocks/fake_platform.dart';
 import '../mocks/fake_prompt.dart';
-import '../mocks/script_source.mock.dart';
+import '../mocks/fake_script_source.dart';
 
 class _ScriptedExecutor extends Executor {
   _ScriptedExecutor(this.exitCodes) : super(shell: const PosixShell());
@@ -58,7 +58,7 @@ Future<_Run> _run(
   final executor = FakeExecutor(exitCode: exitCode, executions: []);
   final output = StringBuffer();
   final events = ScriptsParser(
-    source: MockedScriptSource(scripts),
+    source: FakeScriptSource(scripts),
     platform: const FakePlatform(),
   ).resolve(arguments);
   await ScriptRunner(
@@ -92,7 +92,7 @@ scripts:
 
       final executor = FakeExecutor(exitCode: 3, executions: []);
       final events = ScriptsParser(
-        source: MockedScriptSource(scripts),
+        source: FakeScriptSource(scripts),
         platform: const FakePlatform(),
       ).resolve(['build']);
       await expectLater(
@@ -148,7 +148,7 @@ scripts:
         final out = StringBuffer();
         final errors = StringBuffer();
         final events = ScriptsParser(
-          source: MockedScriptSource(scripts),
+          source: FakeScriptSource(scripts),
           platform: const FakePlatform(),
         ).resolve(arguments);
         try {
@@ -190,7 +190,7 @@ scripts:
       test('stops the other branches at the first failure', () async {
         final executor = _ScriptedExecutor({'echo bad': 6});
         final events = ScriptsParser(
-          source: MockedScriptSource(scripts),
+          source: FakeScriptSource(scripts),
           platform: const FakePlatform(),
         ).resolve(['broken']);
 

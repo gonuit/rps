@@ -20,13 +20,6 @@ class _FixedClock implements Clock {
   DateTime now() => DateTime.utc(2026, 1, 1);
 }
 
-class _FailingWritesFileSystem extends FakeFileSystem {
-  @override
-  void writeFile(String path, String contents) {
-    throw const FileSystemException('Read-only file system');
-  }
-}
-
 UpdateNotifier _notifier(
   StreamSinkController sink,
   MockClientHandler handler, {
@@ -131,7 +124,7 @@ void main() {
       await _check(_notifier(
         sink,
         (_) async => http.Response('{"latest":{"version":"2.0.0"}}', 200),
-        fs: _FailingWritesFileSystem(),
+        fs: FakeFileSystem(readOnly: true),
       ));
     });
 
