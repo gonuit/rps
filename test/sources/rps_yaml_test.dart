@@ -33,7 +33,6 @@ void main() {
       final rpsYaml = RpsYaml.load('/project', fs: fs);
 
       expect(rpsYaml.hasScripts, isTrue);
-      expect(rpsYaml.directoryPath, equals('/project'));
     });
 
     test('empty rps.yaml loads with no scripts', () {

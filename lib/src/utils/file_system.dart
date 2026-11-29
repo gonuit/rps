@@ -18,9 +18,6 @@ abstract interface class FileSystem {
   /// if necessary. Readers never see a partly written file.
   void writeFile(String path, String contents);
 
-  /// Returns the paths of all files directly inside the directory at [path].
-  List<String> listFilePaths(String path);
-
   /// Returns the paths of all directories directly inside the one at [path].
   List<String> listDirectoryPaths(String path);
 }
@@ -51,15 +48,6 @@ class SystemFileSystem implements FileSystem {
     io.File('$path.$_pid.tmp')
       ..writeAsStringSync(contents, flush: true)
       ..renameSync(path);
-  }
-
-  @override
-  List<String> listFilePaths(String path) {
-    return io.Directory(path)
-        .listSync()
-        .whereType<io.File>()
-        .map((f) => f.path)
-        .toList();
   }
 
   @override

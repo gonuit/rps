@@ -53,7 +53,4 @@ class FakeFileSystem implements FileSystem {
     writtenFiles.add(_normalize(path));
     files[_normalize(path)] = contents;
   }
-
-  @override
-  List<String> listFilePaths(String path) => directories[path] ?? [];
 }

@@ -11,9 +11,6 @@ class ConfirmationRequired extends ExecutionEvent {
   @override
   String get path => context.basePath.join(' ');
 
-  @override
-  String? get command => null;
-
   /// Creates a [ConfirmationRequired].
   ConfirmationRequired({required this.context, required this.message});
 

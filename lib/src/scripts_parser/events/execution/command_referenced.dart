@@ -7,7 +7,8 @@ class CommandReferenced extends ExecutionEvent {
 
   @override
   String get path => context.basePath.join(' ');
-  @override
+
+  /// The path of the referenced script with its arguments.
   final String command;
 
   /// Whether this reference originated from a hook.

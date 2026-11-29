@@ -33,13 +33,10 @@ class Workspace {
   static const _key = 'workspace';
   static final _unsupported = RegExp(r'[?\[\]{}]|\*\*');
 
-  /// The directory of the workspace root.
-  final String path;
-
   /// The packages of the workspace without its root, dependencies first.
   final List<WorkspacePackage> packages;
 
-  Workspace._(this.path, this.packages);
+  Workspace._(this.packages);
 
   /// Finds the workspace of the current directory or the nearest one above.
   factory Workspace.find(FileSystem fs) {
@@ -98,7 +95,7 @@ class Workspace {
     }
 
     collect(root, rootPubspec);
-    return Workspace._(root, _sort(packages));
+    return Workspace._(_sort(packages));
   }
 
   static List<String> _members(

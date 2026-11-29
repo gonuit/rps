@@ -22,9 +22,6 @@ String violet(String text) => '\x1B[35m$text\x1B[0m';
 /// Wraps [text] in light blue ANSI escape codes.
 String lightBlue(String text) => '\x1B[36m$text\x1B[0m';
 
-/// Wraps [text] in white ANSI escape codes.
-String white(String text) => '\x1B[37m$text\x1B[0m';
-
 /// Wraps [text] in bold ANSI escape codes.
 String bold(String text) => '\x1b[1m$text\x1b[0m';
 

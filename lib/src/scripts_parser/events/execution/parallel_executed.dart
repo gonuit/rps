@@ -26,9 +26,6 @@ class ParallelExecuted extends ExecutionEvent {
   @override
   String get path => context.basePath.join(' ');
 
-  @override
-  String? get command => null;
-
   /// Creates a [ParallelExecuted].
   ParallelExecuted({
     required this.context,

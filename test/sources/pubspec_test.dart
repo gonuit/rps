@@ -21,7 +21,6 @@ void main() {
 
       expect(pubspec.parsed['name'], equals('my_app'));
       expect(pubspec.parsed['version'], equals('1.0.0'));
-      expect(pubspec.directoryPath, equals('/project'));
     });
 
     test('getScripts returns scripts map', () {

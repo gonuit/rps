@@ -53,7 +53,7 @@ class RunAllCommand {
     for (final package in _workspace.packages) {
       try {
         final events = _resolveNode(package, arguments);
-        if (events == null || events.isEmpty) continue;
+        if (events == null) continue;
         runner.validate(events);
         plans.add((package, events));
       } on RpsUsageException catch (error) {

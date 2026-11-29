@@ -43,12 +43,6 @@ class RunCommand {
       scriptPath(parser, arguments),
     );
 
-    if (events.isEmpty) {
-      throw RpsUsageException(
-        'Missing script. Command: "${arguments.join(' ')}".',
-      );
-    }
-
     await runner.run(events);
   }
 }

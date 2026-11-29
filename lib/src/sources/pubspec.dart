@@ -7,13 +7,10 @@ class Pubspec implements ScriptsSource {
   /// The expected filename.
   static const filename = 'pubspec.yaml';
 
-  /// The directory path containing the pubspec file.
-  final String directoryPath;
-
   /// The parsed YAML content.
   final Map parsed;
 
-  Pubspec._(this.directoryPath, this.parsed);
+  Pubspec._(this.parsed);
 
   /// The path of the pubspec.yaml file in [directoryPath].
   static String path(String directoryPath) => p.join(directoryPath, filename);
@@ -29,7 +26,6 @@ class Pubspec implements ScriptsSource {
           'Cannot find the $filename file in $directoryPath.');
     }
     return Pubspec._(
-      directoryPath,
       Map.unmodifiable(loadYamlMap(fs.readFile(path), path: path)),
     );
   }

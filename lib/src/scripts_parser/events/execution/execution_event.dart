@@ -9,7 +9,4 @@ abstract class ExecutionEvent {
 
   /// The full script path for this event.
   String get path;
-
-  /// The shell command to execute, or null for structural events.
-  String? get command;
 }

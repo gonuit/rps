@@ -59,7 +59,7 @@ class PositionalArgument {
 
 /// An execution event representing a concrete command to run.
 class CommandExecuted extends ExecutionEvent {
-  @override
+  /// The command as written in the script, with placeholders.
   final String command;
 
   @override

@@ -145,7 +145,6 @@ void main() {
       expect(blue('x'), contains('x'));
       expect(violet('x'), contains('x'));
       expect(lightBlue('x'), contains('x'));
-      expect(white('x'), contains('x'));
       expect(bold('x'), contains('x'));
       expect(boldGreen('x'), contains('x'));
       expect(boldRed('x'), contains('x'));
