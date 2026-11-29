@@ -15,6 +15,8 @@ class FakeEnvironment implements Environment {
   final bool updateCheckDisabled;
   @override
   final bool assumeYes;
+  @override
+  final String? stateDirectory;
 
   const FakeEnvironment({
     this.isCI = false,
@@ -24,5 +26,6 @@ class FakeEnvironment implements Environment {
     this.noColor = false,
     this.updateCheckDisabled = false,
     this.assumeYes = false,
+    this.stateDirectory,
   });
 }

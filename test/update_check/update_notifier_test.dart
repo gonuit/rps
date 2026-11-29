@@ -45,6 +45,11 @@ UpdateNotifier _notifier(
   );
 }
 
+Future<void> _check(UpdateNotifier notifier) async {
+  await notifier.refresh();
+  await notifier.notifyIfUpdateAvailable();
+}
+
 void main() {
   group('shouldCheckForUpdates', () {
     test('is true on a terminal outside CI', () {
@@ -73,61 +78,89 @@ void main() {
   group('UpdateNotifier', () {
     test('shows a banner when a newer version is available', () async {
       final sink = StreamSinkController();
-      await _notifier(
+      await _check(_notifier(
         sink,
         (_) async => http.Response('{"latest":{"version":"2.0.0"}}', 200),
-      ).notifyIfUpdateAvailable();
+      ));
 
       expect(sink.plainLines.join('\n'), contains('1.0.0 → 2.0.0'));
     });
 
     test('stays silent when up to date', () async {
       final sink = StreamSinkController();
-      await _notifier(
+      await _check(_notifier(
         sink,
         (_) async => http.Response('{"latest":{"version":"1.0.0"}}', 200),
-      ).notifyIfUpdateAvailable();
+      ));
 
       expect(sink.lines, isEmpty);
     });
 
     test('ignores TLS errors', () async {
       final sink = StreamSinkController();
-      await _notifier(
+      await _check(_notifier(
         sink,
         (_) async => throw const HandshakeException('bad certificate'),
-      ).notifyIfUpdateAvailable();
+      ));
 
       expect(sink.lines, isEmpty);
     });
 
     test('ignores unexpected response shape', () async {
       final sink = StreamSinkController();
-      await _notifier(
+      await _check(_notifier(
         sink,
         (_) async => http.Response('{"latest":null}', 200),
-      ).notifyIfUpdateAvailable();
+      ));
 
       expect(sink.lines, isEmpty);
     });
 
     test('ignores non-JSON error responses', () async {
       final sink = StreamSinkController();
-      await _notifier(
+      await _check(_notifier(
         sink,
         (_) async => http.Response('<html>503</html>', 503),
-      ).notifyIfUpdateAvailable();
+      ));
 
       expect(sink.lines, isEmpty);
     });
 
     test('ignores config write failures', () async {
       final sink = StreamSinkController();
-      await _notifier(
+      await _check(_notifier(
         sink,
         (_) async => http.Response('{"latest":{"version":"2.0.0"}}', 200),
         fs: _FailingWritesFileSystem(),
-      ).notifyIfUpdateAvailable();
+      ));
+    });
+
+    test('shows nothing until a refresh has found a newer version', () async {
+      final sink = StreamSinkController();
+      final notifier = _notifier(
+        sink,
+        (_) async => http.Response('{"latest":{"version":"2.0.0"}}', 200),
+      );
+
+      await notifier.notifyIfUpdateAvailable();
+      expect(sink.lines, isEmpty);
+
+      await notifier.refresh();
+      await notifier.notifyIfUpdateAvailable();
+      expect(sink.plainLines.join('\n'), contains('1.0.0 → 2.0.0'));
+    });
+
+    test('does not ask again right after a failed request', () async {
+      var requests = 0;
+      final notifier = _notifier(StreamSinkController(), (_) async {
+        requests++;
+        throw const SocketException('offline');
+      });
+
+      await notifier.refresh();
+      await notifier.refresh();
+
+      expect(requests, equals(1));
     });
   });
 }

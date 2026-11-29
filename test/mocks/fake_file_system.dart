@@ -4,21 +4,18 @@ class FakeFileSystem implements FileSystem {
   final Map<String, String> files;
   final Map<String, List<String>> directories;
   final String _currentDirectoryPath;
-  final String? _resolvedPackagePath;
   final List<String> writtenFiles = [];
 
   FakeFileSystem({
     Map<String, String>? files,
     Map<String, List<String>>? directories,
     String currentDirectoryPath = '/project',
-    String? resolvedPackagePath,
   })  : files = {
           for (final entry in (files ?? {}).entries)
             _normalize(entry.key): entry.value,
         },
         directories = directories ?? {},
-        _currentDirectoryPath = currentDirectoryPath,
-        _resolvedPackagePath = resolvedPackagePath;
+        _currentDirectoryPath = currentDirectoryPath;
 
   static String _normalize(String path) => path.replaceAll(r'\', '/');
 
@@ -59,8 +56,4 @@ class FakeFileSystem implements FileSystem {
 
   @override
   List<String> listFilePaths(String path) => directories[path] ?? [];
-
-  @override
-  Future<String?> resolvePackagePath(String packageUri) async =>
-      _resolvedPackagePath;
 }

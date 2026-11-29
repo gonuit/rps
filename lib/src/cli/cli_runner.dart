@@ -5,11 +5,11 @@ import 'package:rps/src/cli/cli_options/upgrade.dart';
 import 'package:rps/src/cli/cli_options/version.dart';
 import 'package:rps/src/cli/commands/list.dart';
 import 'package:rps/src/cli/commands/script_selection.dart';
+import 'package:rps/src/config/rps_config.dart';
 import 'package:rps/src/models/rps_yaml_data.dart';
 import 'package:rps/src/update_check/clock.dart';
 import 'package:rps/src/update_check/update_notifier.dart';
 import 'package:rps/src/utils/environment.dart';
-import 'package:rps/src/utils/rps_package.dart';
 
 /// Runs the rps CLI with the given [args] and dependencies.
 /// Returns an exit code (0 for success).
@@ -29,15 +29,19 @@ Future<int> runCli(
     sink: errorSink,
     ansi: color && environment.stderrHasTerminal,
   );
+  Future<void>? refresh;
   try {
     final arguments = RpsArguments.parse(args);
-    final package = await RpsPackage.load(fs: fs);
-    if (shouldCheckForUpdates(environment)) {
-      await UpdateNotifier.forPackage(
-        package: package,
-        console: out,
+    final stateDirectory = environment.stateDirectory;
+    if (shouldCheckForUpdates(environment) && stateDirectory != null) {
+      final notifier = UpdateNotifier.forRps(
+        config: RpsConfig.load(stateDirectory, fs: fs),
+        console: errors,
         clock: clock,
-      ).notifyIfUpdateAvailable();
+      );
+      await notifier.notifyIfUpdateAvailable();
+      // Runs next to the script, so it never delays it.
+      refresh = notifier.refresh();
     }
 
     final cur = fs.currentDirectoryPath;
@@ -68,9 +72,9 @@ Future<int> runCli(
 
     switch (arguments.action) {
       case RpsAction.help:
-        printHelp(out, package);
+        printHelp(out);
       case RpsAction.version:
-        printVersion(out, package);
+        printVersion(out);
       case RpsAction.upgrade:
         await upgrade(out, platform);
       case RpsAction.list:
@@ -103,7 +107,7 @@ Future<int> runCli(
             platform: platform,
           ).run();
         } else {
-          printHelp(out, package);
+          printHelp(out);
         }
     }
     return 0;
@@ -117,6 +121,7 @@ Future<int> runCli(
     errors.writeln('${boldRed('Error!')} $err');
     return ExitCodes.error;
   } finally {
+    await refresh;
     await out.flush();
   }
 }

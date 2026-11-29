@@ -16,7 +16,7 @@ class _ReadOnlyFileSystem extends FakeFileSystem {
 
 void main() {
   group('RpsConfig', () {
-    test('creates initial config when file does not exist', () {
+    test('starts empty and writes nothing when the file does not exist', () {
       final fs = FakeFileSystem(
         files: {},
         directories: {},
@@ -27,7 +27,7 @@ void main() {
       expect(config.data.updateCheckedAt, isNull);
       expect(config.data.latestVersion, isNull);
       expect(config.data.lastUpdateAlertAt, isNull);
-      expect(fs.writtenFiles, contains('/pkg/rps.config'));
+      expect(fs.writtenFiles, isEmpty);
     });
 
     test('loads existing config from file', () {
@@ -38,7 +38,7 @@ void main() {
       );
       final fs = FakeFileSystem(
         files: {
-          '/pkg/rps.config':
+          '/pkg/update_check.json':
               const JsonEncoder.withIndent('  ').convert(data.toJson()),
         },
       );
@@ -51,19 +51,17 @@ void main() {
 
     test('falls back to initial when file is corrupt', () {
       final fs = FakeFileSystem(
-        files: {'/pkg/rps.config': 'not json'},
+        files: {'/pkg/update_check.json': 'not json'},
       );
-      final out = StringBuffer();
 
-      final config = RpsConfig.load('/pkg', fs: fs, out: out);
+      final config = RpsConfig.load('/pkg', fs: fs);
 
       expect(config.data.latestVersion, isNull);
-      expect(out.toString(), contains('Cannot read configuration'));
     });
 
     test('falls back to initial when file is not a JSON object', () {
       final fs = FakeFileSystem(
-        files: {'/pkg/rps.config': '[]'},
+        files: {'/pkg/update_check.json': '[]'},
       );
 
       final config = RpsConfig.load('/pkg', fs: fs);
@@ -87,7 +85,7 @@ void main() {
       config.update(newData);
 
       expect(config.data.latestVersion, equals(Version.parse('2.0.0')));
-      expect(fs.files['/pkg/rps.config'], contains('2.0.0'));
+      expect(fs.files['/pkg/update_check.json'], contains('2.0.0'));
     });
   });
 

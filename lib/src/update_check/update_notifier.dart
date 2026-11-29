@@ -6,7 +6,9 @@ import 'package:rps/src/update_check/pub_dev_api.dart';
 import 'package:rps/src/update_check/update_check_result.dart';
 import 'package:rps/src/update_check/update_checker.dart';
 import 'package:rps/src/utils/environment.dart';
-import 'package:rps/src/utils/rps_package.dart';
+import 'package:pub_semver/pub_semver.dart';
+import 'package:rps/src/config/rps_config.dart';
+import 'package:rps/src/version.dart';
 
 /// Whether the update check may run in the given [environment].
 bool shouldCheckForUpdates(Environment environment) =>
@@ -29,32 +31,39 @@ class UpdateNotifier {
         _console = console,
         _postAlertPause = postAlertPause;
 
-  /// Creates an [UpdateNotifier] pre-configured for the given [package].
-  factory UpdateNotifier.forPackage({
-    required RpsPackage package,
+  /// Creates an [UpdateNotifier] for rps that keeps its state in [config].
+  factory UpdateNotifier.forRps({
+    required RpsConfig config,
     required Console console,
     required Clock clock,
   }) {
     return UpdateNotifier(
       checker: UpdateChecker(
-        currentVersion: package.version,
-        packageName: package.name,
-        api: PubDevApi(userAgent: '${package.name}/${package.version}'),
-        config: package.config,
+        currentVersion: Version.parse(rpsVersion),
+        packageName: 'rps',
+        api: PubDevApi(userAgent: 'rps/$rpsVersion'),
+        config: config,
         clock: clock,
       ),
       console: console,
     );
   }
 
-  /// Checks for updates and shows a banner if one is available.
+  /// Shows a banner when the last refresh found a newer version.
   Future<void> notifyIfUpdateAvailable() async {
     try {
-      final result = await _checker.check();
+      final result = _checker.pending;
       if (result == null) return;
       _render(result);
       _checker.markAlertShown();
       await Future.delayed(_postAlertPause);
+    } catch (_) {}
+  }
+
+  /// Looks for a newer version for the next run. Never fails.
+  Future<void> refresh() async {
+    try {
+      await _checker.refresh();
     } catch (_) {}
   }
 

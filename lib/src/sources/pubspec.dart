@@ -31,12 +31,6 @@ class Pubspec implements ScriptsSource {
     );
   }
 
-  /// The package version from pubspec.yaml.
-  String get packageVersion => parsed['version']!;
-
-  /// The package name from pubspec.yaml.
-  String get packageName => parsed['name']!;
-
   @override
   dynamic getScripts() {
     dynamic scripts = parsed['scripts'];

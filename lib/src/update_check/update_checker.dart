@@ -6,7 +6,7 @@ import 'package:rps/src/update_check/pub_dev_api.dart';
 import 'package:rps/src/update_check/update_check_policy.dart';
 import 'package:rps/src/update_check/update_check_result.dart';
 
-/// Checks pub.dev for newer versions and manages cache / alert cooldown.
+/// Keeps the latest version from pub.dev and decides when to show it.
 class UpdateChecker {
   final Version _currentVersion;
   final String _packageName;
@@ -24,7 +24,7 @@ class UpdateChecker {
     required RpsConfig config,
     required Clock clock,
     UpdateCheckPolicy policy = const UpdateCheckPolicy(),
-    Duration networkTimeout = const Duration(milliseconds: 300),
+    Duration networkTimeout = const Duration(seconds: 2),
   })  : _currentVersion = currentVersion,
         _packageName = packageName,
         _api = api,
@@ -33,22 +33,15 @@ class UpdateChecker {
         _policy = policy,
         _networkTimeout = networkTimeout;
 
-  /// Returns a non-null result only when the alert cooldown has expired
-  /// and a newer version is available.
-  Future<UpdateCheckResult?> check() async {
-    final now = _clock.now();
-
-    if (!_policy.shouldShowAlert(_config.data.lastUpdateAlertAt, now)) {
+  /// The update known from the last refresh, unless it was shown recently.
+  UpdateCheckResult? get pending {
+    final data = _config.data;
+    final latest = data.latestVersion;
+    if (latest == null) return null;
+    if (!_policy.shouldShowAlert(data.lastUpdateAlertAt, _clock.now())) {
       return null;
     }
-
-    final latest = await _resolveLatestVersion(now);
-    if (latest == null) return null;
-
-    final result = UpdateCheckResult(
-      current: _currentVersion,
-      latest: latest,
-    );
+    final result = UpdateCheckResult(current: _currentVersion, latest: latest);
     return result.hasUpdate ? result : null;
   }
 
@@ -59,23 +52,19 @@ class UpdateChecker {
     ));
   }
 
-  Future<Version?> _resolveLatestVersion(DateTime now) async {
-    final cached = _config.data.latestVersion;
-    final cachedAt = _config.data.updateCheckedAt;
-
-    if (cached != null && !_policy.shouldRefreshCache(cachedAt, now)) {
-      return cached;
-    }
+  /// Asks pub.dev for the latest version, unless it was asked recently.
+  ///
+  /// The attempt is recorded first, so a failure is not repeated on every
+  /// run.
+  Future<void> refresh() async {
+    final now = _clock.now();
+    if (!_policy.shouldRefreshCache(_config.data.updateCheckedAt, now)) return;
+    _config.update(_config.data.copyWith(updateCheckedAt: now));
 
     final rawVersion =
         await _api.getLastVersion(_packageName).timeout(_networkTimeout);
-    final parsed = Version.parse(rawVersion);
-
-    _config.update(_config.data.copyWith(
-      updateCheckedAt: _clock.now(),
-      latestVersion: parsed,
-    ));
-
-    return parsed;
+    _config.update(
+      _config.data.copyWith(latestVersion: Version.parse(rawVersion)),
+    );
   }
 }

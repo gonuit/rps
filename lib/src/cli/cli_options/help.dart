@@ -1,12 +1,12 @@
 import 'package:rps/rps.dart';
 import 'package:rps/src/cli/arguments.dart';
-import 'package:rps/src/utils/rps_package.dart';
+import 'package:rps/src/version.dart';
 
 /// Prints usage information.
-void printHelp(Console console, RpsPackage package) {
+void printHelp(Console console) {
   console
     ..writeln(
-        '${bold('Run Pubspec Script')} (${boldGreen('rps')}) ${bold("v${package.version}")}')
+        '${bold('Run Pubspec Script')} (${boldGreen('rps')}) ${bold('v$rpsVersion')}')
     ..writeln()
     ..writeln('${bold('Usage')}:')
     ..writeln('  rps [options] <script> [arguments]')

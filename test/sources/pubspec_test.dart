@@ -19,8 +19,8 @@ void main() {
 
       final pubspec = Pubspec.load('/project', fs: fs);
 
-      expect(pubspec.packageName, equals('my_app'));
-      expect(pubspec.packageVersion, equals('1.0.0'));
+      expect(pubspec.parsed['name'], equals('my_app'));
+      expect(pubspec.parsed['version'], equals('1.0.0'));
       expect(pubspec.directoryPath, equals('/project'));
     });
 

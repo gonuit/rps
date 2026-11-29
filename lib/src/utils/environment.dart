@@ -22,6 +22,9 @@ abstract interface class Environment {
 
   /// Whether scripts are confirmed without asking, with `RPS_YES`.
   bool get assumeYes;
+
+  /// Directory where rps keeps its state for this user, if one is known.
+  String? get stateDirectory;
 }
 
 /// Default [Environment] backed by platform environment variables.
@@ -52,6 +55,38 @@ class SystemEnvironment implements Environment {
 
   @override
   bool get isCI => isCIValue(Platform.environment['CI']);
+
+  @override
+  String? get stateDirectory => stateDirectoryOf(
+        Platform.environment,
+        isWindows: Platform.isWindows,
+        isMacOS: Platform.isMacOS,
+      );
+
+  /// Returns the state directory for the given [environment] variables.
+  static String? stateDirectoryOf(
+    Map<String, String> environment, {
+    required bool isWindows,
+    required bool isMacOS,
+  }) {
+    String? variable(String name) {
+      final value = environment[name];
+      return value == null || value.isEmpty ? null : value;
+    }
+
+    final home = variable('HOME');
+    final String? base;
+    if (isWindows) {
+      base = variable('APPDATA');
+    } else if (isMacOS) {
+      base = home == null ? null : '$home/Library/Application Support';
+    } else {
+      base = variable('XDG_CONFIG_HOME') ??
+          (home == null ? null : '$home/.config');
+    }
+    if (base == null) return null;
+    return isWindows ? '$base\\rps' : '$base/rps';
+  }
 
   /// Whether [value] of an on/off variable such as `CI` turns it on.
   static bool isCIValue(String? value) {

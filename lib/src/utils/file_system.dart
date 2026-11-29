@@ -1,5 +1,4 @@
 import 'dart:io' as io;
-import 'dart:isolate';
 
 /// Abstraction over file-system operations for testability.
 abstract interface class FileSystem {
@@ -15,7 +14,8 @@ abstract interface class FileSystem {
   /// Reads the entire file at [path] as a string.
   String readFile(String path);
 
-  /// Writes [contents] to the file at [path], creating it if necessary.
+  /// Writes [contents] to the file at [path], creating it and its directory
+  /// if necessary. Readers never see a partly written file.
   void writeFile(String path, String contents);
 
   /// Returns the paths of all files directly inside the directory at [path].
@@ -23,10 +23,9 @@ abstract interface class FileSystem {
 
   /// Returns the paths of all directories directly inside the one at [path].
   List<String> listDirectoryPaths(String path);
-
-  /// Resolves a `package:` URI to a directory path, or `null` if unresolvable.
-  Future<String?> resolvePackagePath(String packageUri);
 }
+
+final _pid = io.pid;
 
 /// Default [FileSystem] backed by `dart:io`.
 class SystemFileSystem implements FileSystem {
@@ -47,7 +46,11 @@ class SystemFileSystem implements FileSystem {
 
   @override
   void writeFile(String path, String contents) {
-    io.File(path).writeAsStringSync(contents, flush: true);
+    final file = io.File(path);
+    file.parent.createSync(recursive: true);
+    io.File('$path.$_pid.tmp')
+      ..writeAsStringSync(contents, flush: true)
+      ..renameSync(path);
   }
 
   @override
@@ -66,12 +69,5 @@ class SystemFileSystem implements FileSystem {
         .whereType<io.Directory>()
         .map((directory) => directory.path)
         .toList();
-  }
-
-  @override
-  Future<String?> resolvePackagePath(String packageUri) async {
-    final uri = await Isolate.resolvePackageUri(Uri.parse(packageUri));
-    if (uri == null) return null;
-    return io.Directory.fromUri(uri.resolve('..')).path;
   }
 }

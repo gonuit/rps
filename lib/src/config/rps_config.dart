@@ -4,7 +4,7 @@ import 'package:path/path.dart' as p;
 import 'package:pub_semver/pub_semver.dart';
 import 'package:rps/src/utils/file_system.dart';
 
-/// Manages reading and writing the rps.config file.
+/// Reads and writes the state of the update check.
 class RpsConfig {
   final String _filePath;
   final FileSystem _fs;
@@ -21,37 +21,21 @@ class RpsConfig {
         _filePath = filePath,
         _fs = fs;
 
-  /// Loads the config from [directoryPath], creating a default one if missing.
-  factory RpsConfig.load(
-    String directoryPath, {
-    required FileSystem fs,
-    StringSink? out,
-  }) {
-    final configPath = p.join(directoryPath, 'rps.config');
+  /// The name of the file that holds the state.
+  static const filename = 'update_check.json';
 
-    RpsConfig createInitial() {
-      final config = RpsConfigData.initial();
+  /// Loads the state kept in [directoryPath], or an empty one.
+  factory RpsConfig.load(String directoryPath, {required FileSystem fs}) {
+    final path = p.join(directoryPath, filename);
+    var data = RpsConfigData.initial();
+    if (fs.fileExists(path)) {
       try {
-        fs.writeFile(
-          configPath,
-          const JsonEncoder.withIndent('  ').convert(config.toJson()),
-        );
-      } catch (_) {}
-      return RpsConfig._(filePath: configPath, data: config, fs: fs);
+        data = RpsConfigData.fromJson(jsonDecode(fs.readFile(path)));
+      } catch (_) {
+        // A damaged file is replaced on the next update.
+      }
     }
-
-    if (!fs.fileExists(configPath)) {
-      return createInitial();
-    }
-
-    try {
-      final data = fs.readFile(configPath);
-      final config = RpsConfigData.fromJson(jsonDecode(data));
-      return RpsConfig._(filePath: configPath, data: config, fs: fs);
-    } catch (err) {
-      out?.write('Cannot read configuration. Fallback to default.\n$err');
-      return createInitial();
-    }
+    return RpsConfig._(filePath: path, data: data, fs: fs);
   }
 
   /// Persists [data] to disk and updates the in-memory state.
