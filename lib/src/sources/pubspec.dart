@@ -15,12 +15,15 @@ class Pubspec implements ScriptsSource {
 
   Pubspec._(this.directoryPath, this.parsed);
 
+  /// The path of the pubspec.yaml file in [directoryPath].
+  static String path(String directoryPath) => p.join(directoryPath, filename);
+
   /// Loads and parses the pubspec.yaml from [directoryPath].
   factory Pubspec.load(
     String directoryPath, {
     required FileSystem fs,
   }) {
-    final path = p.join(directoryPath, filename);
+    final path = Pubspec.path(directoryPath);
     if (!fs.fileExists(path)) {
       throw RpsConfigException(
           'Cannot find the $filename file in $directoryPath.');

@@ -6,7 +6,6 @@ import 'package:rps/src/cli/cli_options/version.dart';
 import 'package:rps/src/cli/commands/list.dart';
 import 'package:rps/src/cli/commands/script_selection.dart';
 import 'package:rps/src/config/rps_config.dart';
-import 'package:rps/src/models/rps_yaml_data.dart';
 import 'package:rps/src/update_check/clock.dart';
 import 'package:rps/src/update_check/update_notifier.dart';
 import 'package:rps/src/utils/environment.dart';
@@ -44,23 +43,12 @@ Future<int> runCli(
       refresh = notifier.refresh();
     }
 
-    final cur = fs.currentDirectoryPath;
     // Read only when an action needs it, so help works with a broken file.
-    late final RpsYaml? rpsYaml =
-        RpsYaml.exists(cur, fs: fs) ? RpsYaml.load(cur, fs: fs) : null;
-    late final config = rpsYaml?.data ?? const RpsYamlData();
+    late final project = Project.load(fs.currentDirectoryPath, fs: fs);
+    ScriptsSource getScriptSource() => project.scripts;
 
-    ScriptsSource getScriptSource() {
-      if (rpsYaml != null && rpsYaml.hasScripts) {
-        return rpsYaml;
-      } else {
-        return Pubspec.load(cur, fs: fs);
-      }
-    }
-
-    late final shell = Shell.of(config.getInterpreter(platform), platform);
     late final runner = ScriptRunner(
-      executor: executor ?? Executor(shell: shell),
+      executor: executor ?? Executor(shell: project.shell(platform)),
       console: out,
       errors: errors,
       dryRun: arguments.dryRun,

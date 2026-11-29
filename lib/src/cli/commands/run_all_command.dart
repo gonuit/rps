@@ -1,5 +1,4 @@
 import 'package:rps/rps.dart';
-import 'package:rps/src/models/rps_yaml_data.dart';
 
 /// Runs a script in every package of a pub workspace that defines it.
 class RunAllCommand {
@@ -34,25 +33,16 @@ class RunAllCommand {
     WorkspacePackage package,
     List<String> arguments,
   ) {
-    final rpsYaml = RpsYaml.exists(package.path, fs: _fs)
-        ? RpsYaml.load(package.path, fs: _fs)
-        : null;
-    final ScriptsSource source;
-    if (rpsYaml != null && rpsYaml.hasScripts) {
-      source = rpsYaml;
-    } else if (package.pubspec.parsed['scripts'] != null) {
-      source = package.pubspec;
-    } else {
-      return null;
-    }
+    final project =
+        Project.load(package.path, fs: _fs, pubspec: package.pubspec);
+    if (!project.hasScripts) return null;
 
-    final config = rpsYaml?.data ?? const RpsYamlData();
     final parser = ScriptsParser(
-      source: source,
+      source: project.scripts,
       platform: _platform,
       settings: ExecutionSettings(
         baseDirectory: package.path,
-        shell: Shell.of(config.getInterpreter(_platform), _platform),
+        shell: project.shell(_platform),
       ),
     );
     final path = RunCommand.scriptPath(parser, arguments);

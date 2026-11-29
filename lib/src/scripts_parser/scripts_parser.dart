@@ -73,7 +73,9 @@ class ScriptsParser {
         _settings = settings,
         _analyzer = ScriptsAnalyzer(platform: platform);
 
-  ScriptNode _analyze() => _analyzer.analyze(_source.getScripts());
+  late final ScriptNode _root = _analyzer.analyze(_source.getScripts());
+
+  ScriptNode _analyze() => _root;
 
   /// Lists all scripts of the scripts source.
   List<ScriptInfo> listCommands() {

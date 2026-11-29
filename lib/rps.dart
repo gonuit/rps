@@ -8,6 +8,7 @@ export 'src/cli/executor.dart';
 export 'src/cli/prompt.dart';
 export 'src/cli/script_runner.dart';
 export 'src/exceptions/rps_exception.dart';
+export 'src/sources/project.dart';
 export 'src/sources/pubspec.dart';
 export 'src/scripts_parser/export.dart';
 export 'src/shell/shell.dart';
