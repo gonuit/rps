@@ -76,7 +76,11 @@ void main() {
 
       expect(shell, isA<PowerShell>());
       expect(shell.executable, equals('powershell'));
-      expect(shell.arguments('echo hi'), equals(['-Command', 'echo hi']));
+      final arguments = shell.arguments('echo hi');
+
+      expect(arguments.first, equals('-Command'));
+      expect(arguments.last, startsWith('echo hi\n'));
+      expect(arguments.last, contains(r'exit $LASTEXITCODE'));
     });
 
     test('uses the configured interpreter', () {

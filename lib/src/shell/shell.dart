@@ -63,6 +63,10 @@ class PosixShell extends Shell {
 class PowerShell extends Shell {
   static final _safe = RegExp(r'^[A-Za-z0-9_+=:./\\-]+$');
 
+  // Without this PowerShell reports every failed program as exit code 1.
+  static const _exit = r'if (-not $?) { '
+      r'if ($LASTEXITCODE) { exit $LASTEXITCODE } else { exit 1 } }';
+
   /// Creates a [PowerShell].
   const PowerShell();
 
@@ -70,7 +74,7 @@ class PowerShell extends Shell {
   String get executable => 'powershell';
 
   @override
-  List<String> arguments(String command) => ['-Command', command];
+  List<String> arguments(String command) => ['-Command', '$command\n$_exit'];
 
   @override
   String quote(String argument) {

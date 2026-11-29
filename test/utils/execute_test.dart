@@ -36,6 +36,22 @@ void main() {
       testOn: 'mac-os',
     );
 
+    test('returns the exit code of a failed program', () async {
+      final code = await execute(
+        '${io.Platform.isWindows ? '& ' : ''}'
+        '"${io.Platform.resolvedExecutable}" --no-such-option',
+        shell: shell,
+        output: CommandOutput(onOutput: (_) {}, onError: (_) {}),
+      );
+      final expected = await io.Process.run(
+        io.Platform.resolvedExecutable,
+        ['--no-such-option'],
+      );
+
+      expect(expected.exitCode, greaterThan(1));
+      expect(code, equals(expected.exitCode));
+    });
+
     test('adds the given environment', () async {
       final code = await execute(
         io.Platform.isWindows
