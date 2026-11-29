@@ -260,6 +260,35 @@ scripts:
       expect((events.single as CommandExecuted).compile(), 'rps --all test x');
     });
 
+    test('fills positional arguments in a reference', () {
+      final parser = ScriptsParser(
+        source: MockedScriptSource(r'''
+scripts:
+  build: echo built
+  gb: rps build ${0}
+  hooked:
+    $before: rps build ${0}
+    $script: echo x
+'''),
+        platform: const FakePlatform(),
+      );
+
+      final events = parser.getCommandsToExecute(['gb', 'apk', '--release']);
+      expect((events.first as CommandReferenced).command, 'build apk');
+      expect(
+        (events.last as CommandExecuted).compile(),
+        'echo built apk --release',
+      );
+      expect(
+        () => parser.getCommandsToExecute(['gb']),
+        throwsA(isA<RpsUsageException>()),
+      );
+      expect(
+        () => parser.getCommandsToExecute(['hooked']),
+        throwsA(isA<RpsConfigException>()),
+      );
+    });
+
     test('ignores trailing whitespace in references', () {
       final parser = ScriptsParser(
         source: MockedScriptSource('''

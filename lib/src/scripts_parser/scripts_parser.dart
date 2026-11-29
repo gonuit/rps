@@ -349,13 +349,11 @@ class ScriptsParser {
     String word,
     Context context,
     List<String> arguments,
-    Map<String, String> named, {
-    required bool positional,
-  }) {
+    Map<String, String> named,
+  ) {
     return word.replaceAllMapped(_placeholder, (match) {
       final index = int.tryParse(match[1]!);
       if (index == null) return named[match[1]!] ?? match[0]!;
-      if (!positional) return match[0]!;
       if (index >= arguments.length) {
         throw RpsUsageException(
           'The script "${context.basePath.join(' ')}" defines a positional '
@@ -405,15 +403,17 @@ class ScriptsParser {
       return;
     }
 
+    final placeholders = PositionalArgument.parse(command, contiguous: false);
+    final used = placeholders.isEmpty ? 0 : placeholders.last.index + 1;
+    if (isHook && used > 0) {
+      throw RpsConfigException(
+        'The script "${context.basePath.join(' ')}" defines a positional '
+        'argument(s), but hooks do not support positional arguments.',
+      );
+    }
     final words = [
       for (final word in command.substring(4).trim().split(RegExp(r'\s+')))
-        _fill(
-          word,
-          context,
-          arguments ?? const [],
-          named,
-          positional: step != null,
-        ),
+        _fill(word, context, arguments ?? const [], named),
     ];
     yield CommandReferenced(
       command: words.join(' '),
@@ -427,7 +427,7 @@ class ScriptsParser {
       root,
       root,
       context.reference(),
-      step == null ? [...words, ...?arguments] : words,
+      step == null ? [...words, ...?arguments?.skip(used)] : words,
       stack,
       _settings,
     );
