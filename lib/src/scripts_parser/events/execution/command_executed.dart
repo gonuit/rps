@@ -14,8 +14,6 @@ class PositionalArgument {
     this.index,
   );
 
-  static final _placeholder = RegExp(r'\$\{\s*([0-9]+)\s*\}');
-
   /// Extracts positional argument placeholders from [command],
   /// sorted by index.
   ///
@@ -26,7 +24,7 @@ class PositionalArgument {
     bool contiguous = true,
   }) {
     final indexes = {
-      for (final match in _placeholder.allMatches(command))
+      for (final match in Placeholder.positional.allMatches(command))
         int.parse(match[1]!),
     }.toList()
       ..sort();
@@ -148,7 +146,7 @@ class CommandExecuted extends ExecutionEvent {
     final names = named.keys.map(RegExp.escape).join('|');
     final key = named.isEmpty ? '([0-9]+)' : '(?:([0-9]+)|($names))';
     // Quotes written right around a placeholder are replaced with it.
-    final pattern = RegExp('(["\']?)\\\$\\{\\s*$key\\s*\\}\\1');
+    final pattern = Placeholder.pattern(key, before: '(["\']?)', after: r'\1');
     return command.replaceAllMapped(pattern, (match) {
       final digits = match[2];
       if (digits == null) return shell.quote(named[match[3]!]!);

@@ -344,16 +344,13 @@ class ScriptsParser {
     return (values, rest);
   }
 
-  static final _placeholder =
-      RegExp(r'\$\{\s*([0-9]+|[A-Za-z_][A-Za-z0-9_-]*)\s*\}');
-
   String _fill(
     String word,
     Context context,
     List<String> arguments,
     Map<String, String> named,
   ) {
-    return word.replaceAllMapped(_placeholder, (match) {
+    return word.replaceAllMapped(Placeholder.any, (match) {
       final index = int.tryParse(match[1]!);
       if (index == null) return named[match[1]!] ?? match[0]!;
       if (index >= arguments.length) {

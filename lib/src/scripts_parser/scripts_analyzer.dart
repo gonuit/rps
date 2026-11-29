@@ -171,8 +171,6 @@ class ScriptsAnalyzer {
     return [for (final command in commands) _command(command, path, errors)];
   }
 
-  static final _argumentName = RegExp(r'^[A-Za-z_][A-Za-z0-9_-]*$');
-
   List<ScriptArgument> _args(dynamic args, List<String> errors) {
     if (args == null) return const [];
     if (args is! Map) {
@@ -181,7 +179,7 @@ class ScriptsAnalyzer {
     }
     final arguments = <ScriptArgument>[];
     for (final MapEntry(key: name, :value) in args.entries) {
-      if (name is! String || !_argumentName.hasMatch(name)) {
+      if (name is! String || !Placeholder.validName.hasMatch(name)) {
         errors.add('Invalid argument name: "$name".');
       } else if (value == null) {
         arguments.add(ScriptArgument(name));
