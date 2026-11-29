@@ -82,6 +82,15 @@ class ScriptsAnalyzer {
       );
     }
 
+    final nested =
+        value.keys.map((key) => '$key').where((key) => !key.startsWith(r'$'));
+    if (nested.isNotEmpty) {
+      errors.add(
+        'A script cannot contain other scripts: '
+        '${nested.map((key) => '"$key"').join(', ')}.',
+      );
+    }
+
     if (kinds.length > 1) {
       errors.add(
         'Use only one of "${ScriptsParser.scriptKey}", '
