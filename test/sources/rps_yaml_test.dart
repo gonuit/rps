@@ -88,5 +88,29 @@ void main() {
         throwsA(isA<RpsException>()),
       );
     });
+
+    test('rejects content of the wrong shape with a clear message', () {
+      for (final (content, message) in [
+        ('- a', 'must contain a map of keys'),
+        ('scripts: echo hi', 'The "scripts" key'),
+        ('scripts: [a]', 'The "scripts" key'),
+        ('windows: powershell', 'The "windows" key'),
+        ('scripts:\n  a: [', 'is not valid YAML (line 2'),
+      ]) {
+        final fs = FakeFileSystem(files: {'/project/rps.yaml': content});
+
+        expect(
+          () => RpsYaml.load('/project', fs: fs),
+          throwsA(
+            isA<RpsConfigException>().having(
+              (e) => e.message,
+              'message',
+              contains(message),
+            ),
+          ),
+          reason: content,
+        );
+      }
+    });
   });
 }

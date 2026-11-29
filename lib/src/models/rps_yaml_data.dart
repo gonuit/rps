@@ -1,6 +1,5 @@
 import 'package:rps/rps.dart';
 import 'package:rps/src/models/interpreter.dart';
-import 'package:yaml/yaml.dart';
 
 /// Parsed data from the rps.yaml configuration file.
 class RpsYamlData {
@@ -24,21 +23,30 @@ class RpsYamlData {
     this.macos = const UnixConfig(),
   });
 
-  /// Parses an [RpsYamlData] from a YAML map.
-  factory RpsYamlData.fromYaml(YamlMap yaml) => RpsYamlData(
-        scripts: yaml['scripts'] == null
-            ? null
-            : Map.unmodifiable(yaml['scripts']) as Map<dynamic, dynamic>?,
-        windows: yaml['windows'] == null
-            ? const WindowsConfig()
-            : WindowsConfig.fromYaml(yaml['windows']),
-        linux: yaml['linux'] == null
-            ? const UnixConfig()
-            : UnixConfig.fromYaml(yaml['linux']),
-        macos: yaml['macos'] == null
-            ? const UnixConfig()
-            : UnixConfig.fromYaml(yaml['macos']),
-      );
+  /// Parses an [RpsYamlData] from the YAML map of the file at [path].
+  factory RpsYamlData.fromYaml(
+    Map<dynamic, dynamic> yaml, {
+    String path = 'rps.yaml',
+  }) {
+    Map<dynamic, dynamic>? map(String key) {
+      final value = yaml[key];
+      if (value == null || value is Map) return value as Map?;
+      throw RpsConfigException('The "$key" key in $path must be a map.');
+    }
+
+    final scripts = map('scripts');
+    final windows = map('windows');
+    final linux = map('linux');
+    final macos = map('macos');
+    return RpsYamlData(
+      scripts: scripts == null ? null : Map.unmodifiable(scripts),
+      windows: windows == null
+          ? const WindowsConfig()
+          : WindowsConfig.fromYaml(windows),
+      linux: linux == null ? const UnixConfig() : UnixConfig.fromYaml(linux),
+      macos: macos == null ? const UnixConfig() : UnixConfig.fromYaml(macos),
+    );
+  }
 }
 
 /// Windows interpreter configuration.
@@ -52,7 +60,7 @@ class WindowsConfig {
   });
 
   /// Parses a [WindowsConfig] from a YAML map.
-  factory WindowsConfig.fromYaml(YamlMap json) {
+  factory WindowsConfig.fromYaml(Map<dynamic, dynamic> json) {
     if (json['interpreter'] == 'cmd') {
       throw RpsConfigException(
         'The "cmd" interpreter is no longer supported. '
@@ -87,7 +95,7 @@ class UnixConfig {
   });
 
   /// Parses a [UnixConfig] from a YAML map.
-  factory UnixConfig.fromYaml(YamlMap json) => UnixConfig(
+  factory UnixConfig.fromYaml(Map<dynamic, dynamic> json) => UnixConfig(
         interpreter: json['interpreter'] == null
             ? UnixInterpreter.bash
             : UnixInterpreter.values.firstWhere(

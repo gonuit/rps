@@ -1,7 +1,7 @@
 import 'package:path/path.dart' as p;
 import 'package:rps/rps.dart';
 import 'package:rps/src/models/rps_yaml_data.dart';
-import 'package:yaml/yaml.dart';
+import 'package:rps/src/utils/yaml_file.dart';
 
 /// A script source implementation that loads scripts from the `rps.yaml` file.
 class RpsYaml implements ScriptsSource {
@@ -34,31 +34,18 @@ class RpsYaml implements ScriptsSource {
     String directoryPath, {
     required FileSystem fs,
   }) {
-    final rpsPath = p.join(directoryPath, filename);
-
-    if (!fs.fileExists(rpsPath)) {
+    final path = p.join(directoryPath, filename);
+    if (!fs.fileExists(path)) {
       throw RpsConfigException(
-        'Cannot find $filename file in the current directory '
-        '($directoryPath).',
-      );
+          'Cannot find the $filename file in $directoryPath.');
     }
-
-    try {
-      final string = fs.readFile(rpsPath);
-      final parsed = loadYaml(string);
-      final data =
-          parsed == null ? const RpsYamlData() : RpsYamlData.fromYaml(parsed);
-
-      return RpsYaml._(directoryPath, data);
-    } on RpsException {
-      rethrow;
-    } catch (err, st) {
-      throw RpsConfigException(
-        'The rps.yaml file cannot be parsed. $err',
-        err is Exception ? err : null,
-        st,
-      );
-    }
+    return RpsYaml._(
+      directoryPath,
+      RpsYamlData.fromYaml(
+        loadYamlMap(fs.readFile(path), path: path),
+        path: path,
+      ),
+    );
   }
 
   @override

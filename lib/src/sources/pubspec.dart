@@ -1,6 +1,6 @@
 import 'package:path/path.dart' as p;
 import 'package:rps/rps.dart';
-import 'package:yaml/yaml.dart';
+import 'package:rps/src/utils/yaml_file.dart';
 
 /// A [ScriptsSource] that reads scripts from `pubspec.yaml`.
 class Pubspec implements ScriptsSource {
@@ -20,23 +20,15 @@ class Pubspec implements ScriptsSource {
     String directoryPath, {
     required FileSystem fs,
   }) {
-    final pubspecPath = p.join(directoryPath, filename);
-
-    if (!fs.fileExists(pubspecPath)) {
+    final path = p.join(directoryPath, filename);
+    if (!fs.fileExists(path)) {
       throw RpsConfigException(
-        'Cannot find $filename file in the current directory '
-        '($directoryPath).',
-      );
+          'Cannot find the $filename file in $directoryPath.');
     }
-
-    try {
-      final pubspecString = fs.readFile(pubspecPath);
-      final parsed = Map.unmodifiable(loadYaml(pubspecString));
-
-      return Pubspec._(directoryPath, parsed);
-    } on Exception catch (err, st) {
-      throw RpsConfigException('Pubspec file cannot be parsed', err, st);
-    }
+    return Pubspec._(
+      directoryPath,
+      Map.unmodifiable(loadYamlMap(fs.readFile(path), path: path)),
+    );
   }
 
   /// The package version from pubspec.yaml.

@@ -66,5 +66,47 @@ void main() {
         throwsA(isA<RpsException>()),
       );
     });
+
+    test('reports the position of a YAML error', () {
+      final fs = FakeFileSystem(
+        files: {'/project/pubspec.yaml': 'name: a\nscripts:\n  a: ['},
+      );
+
+      expect(
+        () => Pubspec.load('/project', fs: fs),
+        throwsA(
+          isA<RpsConfigException>().having(
+            (e) => e.message,
+            'message',
+            allOf(contains('is not valid YAML (line 3, column'),
+                contains('pubspec.yaml')),
+          ),
+        ),
+      );
+    });
+
+    test('treats an empty file as one without scripts', () {
+      final fs = FakeFileSystem(files: {'/project/pubspec.yaml': ''});
+
+      expect(
+        () => Pubspec.load('/project', fs: fs).getScripts(),
+        throwsA(isA<RpsConfigException>()),
+      );
+    });
+
+    test('rejects a file that is not a map', () {
+      final fs = FakeFileSystem(files: {'/project/pubspec.yaml': '- a\n- b'});
+
+      expect(
+        () => Pubspec.load('/project', fs: fs),
+        throwsA(
+          isA<RpsConfigException>().having(
+            (e) => e.message,
+            'message',
+            contains('must contain a map of keys'),
+          ),
+        ),
+      );
+    });
   });
 }
