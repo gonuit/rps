@@ -14,9 +14,20 @@
 - A reference can be used more than once in the hooks of one script.
 - `rps ls | head` and similar no longer end with a stack trace when the reader closes the output.
 - A termination signal sent to rps now also reaches the programs started by the script, not only its shell.
+- **Breaking**: positional arguments (`${0}`, `${1}`) are passed to the command literally, like named and trailing arguments. Quotes written right around a placeholder, as in `"${0}"`, keep working.
+- A positional placeholder in a reference, as in `gb: rps build ${0}`, is now filled.
+- On Windows a program that fails inside a script ends rps with the exit code of that program. PowerShell reported every failure as `1`.
+- Mistakes that were ignored are now reported: an unknown key in `rps.yaml`, a `$before`, `$after` or `$description` that is not a text, an unknown platform key in `$script`, `$default` outside of `$script`, and scripts nested inside a script.
+- An empty or malformed `pubspec.yaml` or `rps.yaml` ends with a clear message, the position of the error and exit code `78`.
+- `rps --help`, `--version` and `--upgrade` work also when `rps.yaml` is broken.
+- The update notice is checked in the background, so it no longer delays scripts, and it is printed to the error output. Its state is kept in the configuration directory of the user instead of the rps package directory.
+- A quoted value followed by a comment is read correctly from an env file.
+- `rps ls` starts with `Scripts:` instead of `Commands:`.
+- Added JSON schemas for `rps.yaml` and for the scripts in `pubspec.yaml`, so editors complete the keys and mark mistakes.
+- Added a migration guide and a "Stability" section that lists what will not change without a new major version.
 - The minimum Dart SDK is declared as 3.3. Older versions could not install rps already, because of its dependencies.
 - Removed the dependency on the `prompts` package.
-- **Breaking** for users of the Dart API: `ScriptsParser.listCommands` returns `ScriptInfo`, `RunCommand` and `ScriptSelectionCommand` take a `ScriptRunner`, `CommandExecuted.getScriptArguments` is now `PositionalArgument.parse`, and `HookExecuted`, `CommandReferenced.label`, the `verbose` option of `execute` and unused members of `Context` are removed.
+- **Breaking** for users of the Dart API: rps is a command line tool, and `package:rps/rps.dart` exports only `runRps`. Everything else is internal.
 
 ## 0.12.0-beta.1
 - Colors are used only when the output is a terminal. They are also disabled by the `NO_COLOR` environment variable, `TERM=dumb` and the new `--no-color` flag.

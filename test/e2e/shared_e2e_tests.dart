@@ -131,7 +131,7 @@ void sharedE2eTests(RpsRunner run) {
 
       expect(result.exitCode, equals(0));
       expect(output, contains('> gen'));
-      expect(output, contains('flutter pub run build_runner'));
+      expect(output, contains('dart run build_runner'));
     });
 
     test('executes a \$script-based command', () async {
@@ -324,7 +324,7 @@ void sharedE2eTests(RpsRunner run) {
       } else if (io.Platform.isLinux) {
         expect(output, contains('rm -rf /var/cache/app'));
       } else if (io.Platform.isWindows) {
-        expect(output, contains(r'rd /s /q app\cache'));
+        expect(output, contains(r'Remove-Item -Recurse -Force app\cache'));
       }
     });
   });

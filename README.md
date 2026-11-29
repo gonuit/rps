@@ -1,6 +1,6 @@
 # Run Pubspec Script (RPS)
 
-RPS is a dart script manager that allows you to define and use scripts from the _pubspec.yaml_ file.
+RPS is a script runner for Dart and Flutter projects. Define scripts in the _pubspec.yaml_ file, or in a separate _rps.yaml_, and run them with one short command.
 
 
 ## Features
@@ -18,9 +18,11 @@ RPS is a dart script manager that allows you to define and use scripts from the 
 - [📂 Working directory](#-working-directory)
 - [✋ Confirmation](#-confirmation)
 - [🗂 Workspaces](#-workspaces)
+- [📐 Script format](#-script-format)
 - [📝 External scripts file](#-external-scripts-file)
 - [🛠 CLI options](#-cli-options)
 - [🚦 Exit codes](#-exit-codes)
+- [🧊 Stability](#-stability)
 - [🤖 Using rps with AI agents](#-using-rps-with-ai-agents)
 
 ## Quick start 🚀
@@ -32,7 +34,7 @@ RPS is a dart script manager that allows you to define and use scripts from the 
 2. Define scripts inside the `pubspec.yaml` or create an [`rps.yaml` file](#-external-scripts-file).
       ```yaml
       scripts:
-        gen: flutter pub run build_runner build --delete-conflicting-outputs
+        gen: dart run build_runner build --delete-conflicting-outputs
       ```
 3. Use your custom command.
     ```bash
@@ -133,8 +135,8 @@ References are defined as a scripts that must begin with `rps` prefix.
 ```yaml
 scripts:
   generator:
-    build: flutter pub run build_runner build --delete-conflicting-outputs
-    watch: flutter pub run build_runner watch --delete-conflicting-outputs
+    build: dart run build_runner build --delete-conflicting-outputs
+    watch: dart run build_runner watch --delete-conflicting-outputs
   # short aliases:
   gb: rps generator build
   # They will not trigger an additional rps process.
@@ -215,13 +217,13 @@ $ echo "You are on MacOs!"
 You are on MacOs!
 ```
 
-This can be useful for commands like `rm -rf`, which in Windows.... `rd /s /q`, you know what I mean, it can be helpful, right?
+This can be useful for commands like `rm -rf`, which in PowerShell on Windows is `Remove-Item -Recurse -Force`. Scripts on Windows always run in PowerShell.
 
 ## 🎯 Positional arguments
 
 Arguments can be passed by adding them to the end of the command － simple, but sometimes it is useful to give them in a specific place, here positional arguments come to the rescue.
 
-Positional arguments are defined as numbers in parentheses: `${0}`, `${1}`, `${2}` and so on....
+Positional arguments are defined as numbers in braces: `${0}`, `${1}`, `${2}` and so on.
 
 For example, you can use the following command to specify the target to be built.
 
@@ -238,7 +240,8 @@ A few rules to keep in mind:
 - Indices must be contiguous starting from `${0}` — using `${0}` and `${2}` without `${1}` will error.
 - The same index can be reused in one command (e.g. `echo ${0} ${0}`).
 - Hooks (`$before` / `$after`) **do not** support positional arguments.
-- Trailing arguments are passed to the script literally, so characters such as spaces, quotes, `&` or `$` are not interpreted by the shell.
+- Positional and trailing arguments are passed to the script literally, so characters such as spaces, quotes, `&` or `$` are not interpreted by the shell. Do not put quotes around a placeholder.
+- A reference can use them too: with `gb: rps build ${0}`, `rps gb apk` runs `build apk`.
 
 ## 🏷 Named arguments
 
@@ -283,7 +286,7 @@ Unlike `&&`, this works the same in every shell, including PowerShell on Windows
 
 - Use `$steps` instead of `$script`, not together with it.
 - Positional and named arguments are filled in every step. Other arguments are rejected, because there is no single command to add them to.
-- A step can be platform specific, like `$script`: `- { $default: rm -rf build, $windows: rd /s /q build }`.
+- A step can be platform specific, like `$script`: `- { $default: rm -rf build, $windows: Remove-Item -Recurse -Force build }`.
 - Write steps that contain `${...}` as a list with dashes. Inside `[...]` YAML needs them in quotes.
 
 ## 🧵 Parallel scripts
@@ -421,9 +424,45 @@ scripts:
 
 Patterns in the `workspace` list are supported with `*` within a path segment, such as `packages/*`.
 
+## 📐 Script format
+
+A script is a command, or a map with keys that start with `$`. Any other key is the name of a script or a group of scripts.
+
+| Key            | In       | Value                                                                     |
+| -------------- | -------- | ------------------------------------------------------------------------- |
+| `$script`      | script   | The command, or a map of `$windows`, `$linux`, `$macos`, `$default`.       |
+| `$steps`       | script   | List of commands and references run [one after another](#-steps).          |
+| `$parallel`    | script   | List of commands and references run [at the same time](#-parallel-scripts). |
+| `$description` | script   | Text shown by `rps ls`.                                                    |
+| `$args`        | script   | [Named arguments](#-named-arguments) with their defaults.                  |
+| `$confirm`     | script   | `true` or a question to [ask before running](#-confirmation).              |
+| `$before`      | anywhere | [Hook](#-hooks) run before the script or every script of the group.        |
+| `$after`       | anywhere | [Hook](#-hooks) run after the script or every script of the group.         |
+| `$cwd`         | anywhere | [Working directory](#-working-directory).                                  |
+| `$env`         | anywhere | [Environment variables](#-environment-variables).                          |
+| `$envFile`     | anywhere | Env file or a list of env files.                                           |
+
+A script has exactly one of `$script`, `$steps` and `$parallel`. A key that starts with `$` and is not in this table is an error, so a typo is never ignored. New keys added in the future will also start with `$`, so they cannot collide with the names of your scripts.
+
+### Editor support
+
+rps comes with [JSON schemas](https://github.com/gonuit/rps/tree/master/schema), so editors that use the YAML language server (VS Code with the YAML extension, Neovim, JetBrains IDEs and others) complete the keys and mark mistakes.
+
+Add this line at the top of `rps.yaml`:
+
+```yaml
+# yaml-language-server: $schema=https://raw.githubusercontent.com/gonuit/rps/master/schema/rps.schema.json
+```
+
+For scripts kept in `pubspec.yaml`, add this line at the top of that file. It is the regular pubspec schema with the `scripts` key added:
+
+```yaml
+# yaml-language-server: $schema=https://raw.githubusercontent.com/gonuit/rps/master/schema/pubspec.schema.json
+```
+
 ## 📝 External scripts file
 
-If you prefer to keep your scripts separate from your `pubspec.yaml`, you can define them in an external **`rps.yaml`** file. When an `rps.yaml` file is present in your project's root directory, rps will use it as the scripts source **instead of the scripts in `pubspec.yaml`**.
+If you prefer to keep your scripts separate from your `pubspec.yaml`, you can define them in an external **`rps.yaml`** file. When the `rps.yaml` file in your project's root directory has a `scripts` key, rps uses it as the scripts source **instead of the scripts in `pubspec.yaml`**.
 
 To use an external scripts file:
 1. Create an `rps.yaml` file in the root of your project.
@@ -433,7 +472,7 @@ To use an external scripts file:
       clean:
         $script:
           $default: rm -rf ./build
-          $windows: rd /s /q build
+          $windows: Remove-Item -Recurse -Force build
       build:
         release: flutter build apk --release
         debug: flutter build apk --debug
@@ -503,6 +542,19 @@ rps checks for a new version once a day and shows a notice when one is available
 
 rps stops at the first command that fails. A script can itself exit with `1`, `64` or `78`; the error message on stderr tells the two cases apart.
 
+## 🧊 Stability
+
+rps is a command line tool. These parts are stable and change only in a new major version:
+
+- the commands and options listed in [CLI options](#-cli-options),
+- the [script format](#-script-format),
+- the fields of `rps ls --json`,
+- the [exit codes](#-exit-codes).
+
+The text printed for people (colors, headers, error messages) may change in any release. The Dart library exports only `runRps`, which starts the tool; everything else is internal.
+
+Coming from an older version? See the [migration guide](https://github.com/gonuit/rps/blob/master/doc/migration.md).
+
 ## 🤖 Using rps with AI agents
 
 rps works without a terminal, so coding agents and other tools can use it the same way as CI does.
@@ -535,7 +587,7 @@ scripts:
   # in the command line: "rps" - that's all!
   run: "flutter run -t lib/main_development.dart --flavor development"
   # you can define more commands like this: "rps gen"
-  gen: "flutter pub run build_runner watch --delete-conflicting-outputs"
+  gen: "dart run build_runner watch --delete-conflicting-outputs"
   # and even nest them!
   build:
     # You can use hooks to! (and even nest them!)
@@ -561,7 +613,7 @@ scripts:
       # define the default script
       $default: rm -rf ./app/cache
       # And different script for the windows platform.
-      $windows: rd /s /q app\cache
+      $windows: Remove-Item -Recurse -Force app\cache
       # now "rps clear" will work on any platform!
   # want to run multi line script, here is an example
   reset: |
@@ -590,4 +642,4 @@ I got bored of typing the same long commands over and over again... I even got b
 
 ---
 
-Hey you! This package is still in development (errors and API changes can still occur 🐛😏).
+The command line interface and the script format are stable, see [Stability](#-stability). Found a bug? [Open an issue](https://github.com/gonuit/rps/issues) 🐛

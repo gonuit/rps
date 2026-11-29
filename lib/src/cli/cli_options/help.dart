@@ -23,5 +23,12 @@ void printHelp(Console console) {
         'Add --json for machine-readable output.')
     ..writeln('  run <script> [arguments]   Run a script from pubspec.yaml '
         'or rps.yaml. "run" can be omitted.')
+    ..writeln()
+    ..writeln('${bold('Environment')}:')
+    ..writeln('  RPS_YES=1                  Same as --yes.')
+    ..writeln('  NO_COLOR=1                 Same as --no-color.')
+    ..writeln('  RPS_NO_UPDATE_CHECK=1      Turns the update check off.')
+    ..writeln('  CI=1                       Turns the menu and the update '
+        'check off.')
     ..writeln();
 }
