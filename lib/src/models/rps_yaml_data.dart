@@ -23,6 +23,22 @@ class RpsYamlData {
     this.macos = const UnixConfig(),
   });
 
+  static const _keys = {'scripts', 'windows', 'linux', 'macos'};
+
+  static void _checkKeys(
+    Map<dynamic, dynamic> map,
+    Set<String> known,
+    String where,
+  ) {
+    for (final key in map.keys) {
+      if (known.contains(key)) continue;
+      throw RpsConfigException(
+        'Unknown key "$key" $where. '
+        'Supported keys: ${known.map((key) => '"$key"').join(', ')}.',
+      );
+    }
+  }
+
   /// Parses an [RpsYamlData] from the YAML map of the file at [path].
   factory RpsYamlData.fromYaml(
     Map<dynamic, dynamic> yaml, {
@@ -34,10 +50,19 @@ class RpsYamlData {
       throw RpsConfigException('The "$key" key in $path must be a map.');
     }
 
+    _checkKeys(yaml, _keys, 'in $path');
     final scripts = map('scripts');
     final windows = map('windows');
     final linux = map('linux');
     final macos = map('macos');
+    for (final (key, platform) in [
+      ('windows', windows),
+      ('linux', linux),
+      ('macos', macos),
+    ]) {
+      if (platform == null) continue;
+      _checkKeys(platform, const {'interpreter'}, 'under "$key" in $path');
+    }
     return RpsYamlData(
       scripts: scripts == null ? null : Map.unmodifiable(scripts),
       windows: windows == null

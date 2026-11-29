@@ -112,5 +112,26 @@ void main() {
         );
       }
     });
+
+    test('rejects unknown keys', () {
+      for (final (content, message) in [
+        ('script:\n  a: echo a', 'Unknown key "script" in'),
+        ('macos:\n  shell: zsh', 'Unknown key "shell" under "macos" in'),
+      ]) {
+        final fs = FakeFileSystem(files: {'/project/rps.yaml': content});
+
+        expect(
+          () => RpsYaml.load('/project', fs: fs),
+          throwsA(
+            isA<RpsConfigException>().having(
+              (e) => e.message,
+              'message',
+              contains(message),
+            ),
+          ),
+          reason: content,
+        );
+      }
+    });
   });
 }
