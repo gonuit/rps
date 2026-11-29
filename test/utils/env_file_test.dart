@@ -40,6 +40,18 @@ void main() {
       });
     });
 
+    test('reads a quoted value followed by a comment', () {
+      final variables = parseEnvFile(
+        'A="a b" # note\n'
+        "B='c # d' # note\n"
+        r'C="say \"hi\" # here"'
+        '\n',
+        path: '.env',
+      );
+
+      expect(variables, {'A': 'a b', 'B': 'c # d', 'C': 'say "hi" # here'});
+    });
+
     test('lets a later line win', () {
       expect(parseEnvFile('A=1\nA=2', path: '.env'), {'A': '2'});
     });

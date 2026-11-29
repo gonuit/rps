@@ -22,20 +22,23 @@ Map<String, String> parseEnvFile(String content, {required String path}) {
   return variables;
 }
 
+final _doubleQuoted = RegExp(r'^"((?:\\.|[^"\\])*)"\s*(?:#.*)?$');
+final _singleQuoted = RegExp(r"^'([^']*)'\s*(?:#.*)?$");
+
 String _value(String value) {
-  if (value.length >= 2 && value.startsWith('"') && value.endsWith('"')) {
-    return value.substring(1, value.length - 1).replaceAllMapped(
-          RegExp(r'\\(.)'),
-          (match) => switch (match[1]!) {
-            'n' => '\n',
-            't' => '\t',
-            final other => other,
-          },
-        );
+  final doubleQuoted = _doubleQuoted.firstMatch(value);
+  if (doubleQuoted != null) {
+    return doubleQuoted[1]!.replaceAllMapped(
+      RegExp(r'\\(.)'),
+      (match) => switch (match[1]!) {
+        'n' => '\n',
+        't' => '\t',
+        final other => other,
+      },
+    );
   }
-  if (value.length >= 2 && value.startsWith("'") && value.endsWith("'")) {
-    return value.substring(1, value.length - 1);
-  }
+  final singleQuoted = _singleQuoted.firstMatch(value);
+  if (singleQuoted != null) return singleQuoted[1]!;
   final comment = value.indexOf(RegExp(r'\s#'));
   return comment < 0 ? value : value.substring(0, comment).trimRight();
 }
