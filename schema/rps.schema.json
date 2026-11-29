@@ -1,0 +1,260 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://raw.githubusercontent.com/gonuit/rps/master/schema/rps.schema.json",
+  "title": "rps.yaml",
+  "description": "Configuration of rps (Run Pubspec Script).",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "scripts": {
+      "$ref": "#/definitions/group",
+      "description": "Scripts of the project. Run them with `rps <name>`."
+    },
+    "windows": {
+      "$ref": "#/definitions/windows"
+    },
+    "linux": {
+      "$ref": "#/definitions/unix"
+    },
+    "macos": {
+      "$ref": "#/definitions/unix"
+    }
+  },
+  "definitions": {
+    "windows": {
+      "type": "object",
+      "description": "Settings used on Windows.",
+      "additionalProperties": false,
+      "properties": {
+        "interpreter": {
+          "enum": [
+            "powershell"
+          ],
+          "description": "The shell that runs the scripts."
+        }
+      }
+    },
+    "unix": {
+      "type": "object",
+      "description": "Settings used on this system.",
+      "additionalProperties": false,
+      "properties": {
+        "interpreter": {
+          "enum": [
+            "bash",
+            "sh",
+            "zsh"
+          ],
+          "description": "The shell that runs the scripts. Defaults to bash."
+        }
+      }
+    },
+    "node": {
+      "anyOf": [
+        {
+          "type": "string",
+          "description": "A command, or a reference to another script: `rps <name>`."
+        },
+        {
+          "$ref": "#/definitions/script"
+        },
+        {
+          "$ref": "#/definitions/group"
+        }
+      ]
+    },
+    "group": {
+      "type": "object",
+      "description": "A group of scripts. Its hooks and settings apply to every script inside.",
+      "properties": {
+        "$before": {
+          "type": "string",
+          "description": "Command or reference that runs before the script, or before every script of the group."
+        },
+        "$after": {
+          "type": "string",
+          "description": "Command or reference that runs after the script, or after every script of the group."
+        },
+        "$cwd": {
+          "type": "string",
+          "description": "Directory the commands run in, relative to the project."
+        },
+        "$env": {
+          "type": "object",
+          "description": "Environment variables set for the commands.",
+          "propertyNames": {
+            "pattern": "^[^=]+$"
+          },
+          "additionalProperties": {
+            "type": [
+              "string",
+              "number",
+              "boolean"
+            ]
+          }
+        },
+        "$envFile": {
+          "description": "Env file or files to load. Variables of the process and of $env win.",
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          ]
+        }
+      },
+      "patternProperties": {
+        "^[^$]": {
+          "$ref": "#/definitions/node"
+        }
+      },
+      "additionalProperties": false
+    },
+    "script": {
+      "type": "object",
+      "description": "A script with options.",
+      "oneOf": [
+        {
+          "required": [
+            "$script"
+          ]
+        },
+        {
+          "required": [
+            "$steps"
+          ]
+        },
+        {
+          "required": [
+            "$parallel"
+          ]
+        }
+      ],
+      "properties": {
+        "$script": {
+          "description": "The command, or one command per platform.",
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "$ref": "#/definitions/platforms"
+            }
+          ]
+        },
+        "$steps": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string"
+          },
+          "description": "Commands and references run one after another. Stops at the first failure."
+        },
+        "$parallel": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string"
+          },
+          "description": "Commands and references run at the same time, with labeled output."
+        },
+        "$description": {
+          "type": "string",
+          "description": "Shown by `rps ls`."
+        },
+        "$args": {
+          "type": "object",
+          "description": "Named arguments, used as ${name} and passed as --name value. A value is the default; an empty value makes the argument required.",
+          "propertyNames": {
+            "pattern": "^[A-Za-z_][A-Za-z0-9_-]*$"
+          },
+          "additionalProperties": {
+            "type": [
+              "string",
+              "number",
+              "boolean",
+              "null"
+            ]
+          }
+        },
+        "$confirm": {
+          "description": "Asks before the script runs: true for the default question, or the question itself.",
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "string",
+              "minLength": 1
+            }
+          ]
+        },
+        "$before": {
+          "type": "string",
+          "description": "Command or reference that runs before the script, or before every script of the group."
+        },
+        "$after": {
+          "type": "string",
+          "description": "Command or reference that runs after the script, or after every script of the group."
+        },
+        "$cwd": {
+          "type": "string",
+          "description": "Directory the commands run in, relative to the project."
+        },
+        "$env": {
+          "type": "object",
+          "description": "Environment variables set for the commands.",
+          "propertyNames": {
+            "pattern": "^[^=]+$"
+          },
+          "additionalProperties": {
+            "type": [
+              "string",
+              "number",
+              "boolean"
+            ]
+          }
+        },
+        "$envFile": {
+          "description": "Env file or files to load. Variables of the process and of $env win.",
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          ]
+        }
+      },
+      "additionalProperties": false
+    },
+    "platforms": {
+      "type": "object",
+      "minProperties": 1,
+      "additionalProperties": false,
+      "properties": {
+        "$windows": {
+          "type": "string"
+        },
+        "$linux": {
+          "type": "string"
+        },
+        "$macos": {
+          "type": "string"
+        },
+        "$default": {
+          "type": "string"
+        }
+      }
+    }
+  }
+}

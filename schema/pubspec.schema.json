@@ -1,0 +1,17 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://raw.githubusercontent.com/gonuit/rps/master/schema/pubspec.schema.json",
+  "title": "pubspec.yaml with rps scripts",
+  "description": "The pubspec schema with the `scripts` key of rps added.",
+  "allOf": [
+    {
+      "$ref": "https://json.schemastore.org/pubspec.json"
+    }
+  ],
+  "properties": {
+    "scripts": {
+      "$ref": "rps.schema.json#/definitions/group",
+      "description": "Scripts of the project. Run them with `rps <name>`."
+    }
+  }
+}
