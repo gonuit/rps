@@ -8,7 +8,7 @@ class ScriptsAnalyzer {
   const ScriptsAnalyzer({required Platform platform}) : _platform = platform;
 
   /// Analyzes the raw [scripts] value.
-  ScriptNode analyze(dynamic scripts) {
+  ScriptNode analyze(Object? scripts) {
     if (scripts is String) {
       return Script(
         command: scripts,
@@ -25,7 +25,7 @@ class ScriptsAnalyzer {
     ScriptsParser.defaultScriptKey,
   };
 
-  ScriptNode _node(dynamic value, List<String> path) {
+  ScriptNode _node(Object? value, List<String> path) {
     if (value is String) {
       return Script(command: value);
     }
@@ -134,7 +134,7 @@ class ScriptsAnalyzer {
     );
   }
 
-  String _command(dynamic script, List<String> path, List<String> errors) {
+  String _command(Object? script, List<String> path, List<String> errors) {
     if (script is String) return script;
     if (script is! Map) {
       errors.add(_invalidType(script));
@@ -168,7 +168,7 @@ class ScriptsAnalyzer {
   }
 
   List<String> _commands(
-    dynamic commands,
+    Object? commands,
     String key,
     List<String> path,
     List<String> errors,
@@ -180,7 +180,7 @@ class ScriptsAnalyzer {
     return [for (final command in commands) _command(command, path, errors)];
   }
 
-  List<ScriptArgument> _args(dynamic args, List<String> errors) {
+  List<ScriptArgument> _args(Object? args, List<String> errors) {
     if (args == null) return const [];
     if (args is! Map) {
       errors.add('The "${ScriptsParser.argsKey}" key must be a map.');
@@ -204,7 +204,7 @@ class ScriptsAnalyzer {
     return arguments;
   }
 
-  bool _confirm(dynamic confirm, List<String> errors) {
+  bool _confirm(Object? confirm, List<String> errors) {
     if (confirm == null || confirm is bool) return confirm == true;
     if (confirm is String && confirm.trim().isNotEmpty) return true;
     errors.add(
@@ -220,7 +220,7 @@ class ScriptsAnalyzer {
     return null;
   }
 
-  Map<String, String> _env(dynamic env, List<String> errors) {
+  Map<String, String> _env(Object? env, List<String> errors) {
     if (env == null) return const {};
     if (env is! Map) {
       errors.add('The "${ScriptsParser.envKey}" key must be a map.');
@@ -242,7 +242,7 @@ class ScriptsAnalyzer {
     return variables;
   }
 
-  List<String> _envFiles(dynamic files, List<String> errors) {
+  List<String> _envFiles(Object? files, List<String> errors) {
     if (files == null) return const [];
     if (files is String) return [files];
     if (files is List && files.every((file) => file is String)) {
@@ -265,6 +265,6 @@ class ScriptsAnalyzer {
     return null;
   }
 
-  String _invalidType(dynamic value) => 'Invalid command. Cannot use type '
+  String _invalidType(Object? value) => 'Invalid command. Cannot use type '
       '${value.runtimeType} ($value) as a command.';
 }

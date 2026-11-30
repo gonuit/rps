@@ -7,7 +7,5 @@ class FakeScriptSource implements ScriptsSource {
   FakeScriptSource(this.pubspecContent);
 
   @override
-  dynamic getScripts() {
-    return loadYaml(pubspecContent)['scripts'];
-  }
+  Object getScripts() => (loadYaml(pubspecContent) as Map)['scripts'] as Object;
 }

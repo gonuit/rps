@@ -52,7 +52,7 @@ class SystemEnvironment implements Environment {
 
   @override
   String? get stateDirectory => stateDirectoryOf(
-        io.Platform.environment,
+        variables,
         isWindows: io.Platform.isWindows,
         isMacOS: io.Platform.isMacOS,
       );

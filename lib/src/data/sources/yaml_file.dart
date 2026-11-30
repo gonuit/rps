@@ -5,7 +5,7 @@ import 'package:rps/src/domain/domain.dart';
 ///
 /// An empty file gives an empty map.
 Map<dynamic, dynamic> loadYamlMap(String content, {required String path}) {
-  final dynamic parsed;
+  final Object? parsed;
   try {
     parsed = loadYaml(content);
   } on YamlException catch (err) {

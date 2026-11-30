@@ -51,7 +51,7 @@ void main() {
       );
 
       final rpsYaml = RpsYaml.load('/project', fs: fs);
-      final scripts = rpsYaml.getScripts();
+      final scripts = rpsYaml.getScripts() as Map;
 
       expect(scripts['build'], equals('echo "building"'));
     });
