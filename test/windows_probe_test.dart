@@ -1,37 +1,63 @@
 @TestOn('windows')
 library;
 
-import 'dart:convert';
 import 'dart:io';
 
 import 'package:test/test.dart';
 
-Future<void> probe(String name, String command) async {
+const inner = r'''
+import 'dart:convert';
+import 'dart:io';
+
+Future<String> ps(String command) async {
   final process = await Process.start('powershell', ['-Command', command]);
   await process.stdin.close();
   final out = await process.stdout.fold<List<int>>([], (a, b) => a..addAll(b));
-  final err = await process.stderr.fold<List<int>>([], (a, b) => a..addAll(b));
-  final code = await process.exitCode;
-  print('PROBE $name code=$code');
-  print('  out hex: ${out.map((b) => b.toRadixString(16).padLeft(2, '0')).join(' ')}');
-  print('  out utf8: ${utf8.decode(out, allowMalformed: true).trim()}');
-  print('  err: ${utf8.decode(err, allowMalformed: true).trim()}');
+  await process.stderr.drain<void>();
+  await process.exitCode;
+  return out.map((b) => b.toRadixString(16).padLeft(2, '0')).join(' ');
 }
 
+Future<void> main(List<String> args) async {
+  final log = File(args[0]).openWrite();
+  log.writeln('hasTerminal stdout=${stdout.hasTerminal} stdin=${stdin.hasTerminal}');
+  final chcp = await Process.run('cmd', ['/c', 'chcp']);
+  log.writeln('chcp inside dart: ${chcp.stdout}'.trim());
+  log.writeln('plain  : ${await ps("Write-Output 'zażółć'")}');
+  log.writeln('cp     : ${await ps("[Console]::OutputEncoding.CodePage")}');
+  log.writeln('prefix : ${await ps("[Console]::OutputEncoding = [Text.Encoding]::UTF8; Write-Output 'zażółć'")}');
+  final chcp2 = await Process.run('cmd', ['/c', 'chcp']);
+  log.writeln('chcp inside dart after prefix: ${chcp2.stdout}'.trim());
+  await log.close();
+}
+''';
+
 void main() {
-  test('probe', () async {
-    const word = 'zażółć';
-    print('PROBE expected utf8 hex: ${utf8.encode(word).map((b) => b.toRadixString(16)).join(' ')}');
-    print('PROBE systemEncoding=${systemEncoding.name} stdout.encoding=${stdout.encoding.name}');
-    await probe('codepages', '[Console]::OutputEncoding.CodePage; [Console]::InputEncoding.CodePage; [Text.Encoding]::Default.CodePage; \$PSVersionTable.PSVersion.ToString(); chcp');
-    await probe('write-output', "Write-Output '$word'");
-    await probe('write-host', "Write-Host '$word'");
-    await probe('native node', 'node -e "console.log(\'$word\')"');
-    await probe('native dart', '& "${Platform.resolvedExecutable}" --version');
-    await probe('utf8 prefix write-output', "[Console]::OutputEncoding = [Text.Encoding]::UTF8; Write-Output '$word'");
-    await probe('utf8 prefix native node', '[Console]::OutputEncoding = [Text.Encoding]::UTF8; node -e "console.log(\'$word\')"');
-    await probe('after prefix codepage in new process', '[Console]::OutputEncoding.CodePage');
-    await probe('error stream', "Write-Error '$word'");
-    await probe('argument roundtrip', "node -e \"console.log(process.argv[1])\" '$word'");
-  });
+  test('probe console', () async {
+    final dir = Directory.systemTemp.createTempSync('probe');
+    File('${dir.path}\\inner.dart').writeAsStringSync(inner);
+    final dart = Platform.resolvedExecutable;
+    File('${dir.path}\\probe.cmd').writeAsStringSync([
+      '@echo off',
+      'chcp > "${dir.path}\\before.txt"',
+      '"$dart" "${dir.path}\\inner.dart" "${dir.path}\\dart.txt"',
+      'chcp > "${dir.path}\\after_dart.txt"',
+      'powershell -Command "[Console]::OutputEncoding = [Text.Encoding]::UTF8; Write-Output x" > "${dir.path}\\ps.txt"',
+      'chcp > "${dir.path}\\after_ps.txt"',
+      '',
+    ].join('\r\n'));
+    final result = await Process.run(
+      'cmd',
+      ['/c', 'start', '/wait', 'cmd', '/c', '${dir.path}\\probe.cmd'],
+    ).timeout(const Duration(minutes: 2));
+    print('PROBE start exit=${result.exitCode} err=${result.stderr}');
+    for (final name in ['before', 'dart', 'after_dart', 'after_ps']) {
+      final file = File('${dir.path}\\$name.txt');
+      print('PROBE $name: ${file.existsSync() ? file.readAsStringSync().trim() : 'MISSING'}');
+    }
+    // The same without a console of its own.
+    final direct = await Process.run(dart, ['${dir.path}\\inner.dart', '${dir.path}\\direct.txt']);
+    print('PROBE direct exit=${direct.exitCode} ${direct.stderr}');
+    print('PROBE direct: ${File('${dir.path}\\direct.txt').readAsStringSync().trim()}');
+  }, timeout: const Timeout(Duration(minutes: 4)));
 }
