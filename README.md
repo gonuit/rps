@@ -586,12 +586,12 @@ $ rps --quiet check
 ✓ analyze (6.1s)
 ✗ test (exit 1, 12.3s)
 $ dart test
-... 212 earlier lines are in /tmp/rps/20261130120005-test.log
+... 212 earlier lines are in /tmp/rps-Xk3aP1/test.log
 00:11 +41 -1: Some tests failed.
 Error! Command ended with a non zero exit code (1).
 ```
 
-- A command that fails prints its last 40 lines. When there are more, all of them are saved to a file in the temporary directory and its path is printed.
+- A command that fails prints its last 40 lines. When there are more, all of them are written to a file in a temporary directory of that run and its path is printed.
 - The commands have no terminal and no input, as in `$parallel`: `echo data | rps --quiet script` passes nothing to the script. A script that asks questions or reads piped input needs `--no-quiet`.
 - For an agent quiet output is on by default. `--no-quiet` or `RPS_QUIET=0` brings the full output back.
 - `--dry-run` always prints every command.

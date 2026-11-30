@@ -28,7 +28,10 @@ class FakeFileSystem implements FileSystem {
   String get currentDirectoryPath => _currentDirectoryPath;
 
   @override
-  String get temporaryDirectoryPath => '/tmp';
+  String createTemporaryDirectory(String prefix) {
+    if (readOnly) throw const FileSystemException('Read-only file system');
+    return '/tmp/${prefix}1';
+  }
 
   @override
   bool fileExists(String path) => files.containsKey(_normalize(path));
@@ -54,6 +57,23 @@ class FakeFileSystem implements FileSystem {
     final content = files[_normalize(path)];
     if (content == null) throw Exception('File not found: $path');
     return content;
+  }
+
+  @override
+  void appendFile(String path, String contents) {
+    if (readOnly) throw const FileSystemException('Read-only file system');
+    files.update(_normalize(path), (old) => old + contents,
+        ifAbsent: () => contents);
+  }
+
+  @override
+  void deleteFile(String path) => files.remove(_normalize(path));
+
+  final List<String> deletedDirectories = [];
+
+  @override
+  void deleteEmptyDirectory(String path) {
+    if (!directoryExists(path)) deletedDirectories.add(_normalize(path));
   }
 
   @override

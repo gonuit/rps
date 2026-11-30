@@ -12,7 +12,8 @@ class SystemFileSystem implements FileSystem {
   String get currentDirectoryPath => io.Directory.current.path;
 
   @override
-  String get temporaryDirectoryPath => io.Directory.systemTemp.path;
+  String createTemporaryDirectory(String prefix) =>
+      io.Directory.systemTemp.createTempSync(prefix).path;
 
   @override
   bool fileExists(String path) => io.File(path).existsSync();
@@ -30,6 +31,24 @@ class SystemFileSystem implements FileSystem {
     io.File('$path.$_pid.tmp')
       ..writeAsStringSync(contents, flush: true)
       ..renameSync(path);
+  }
+
+  @override
+  void appendFile(String path, String contents) =>
+      io.File(path).writeAsStringSync(contents, mode: io.FileMode.append);
+
+  @override
+  void deleteFile(String path) {
+    final file = io.File(path);
+    if (file.existsSync()) file.deleteSync();
+  }
+
+  @override
+  void deleteEmptyDirectory(String path) {
+    final directory = io.Directory(path);
+    if (directory.existsSync() && directory.listSync().isEmpty) {
+      directory.deleteSync();
+    }
   }
 
   @override

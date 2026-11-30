@@ -5,6 +5,12 @@ import 'package:rps/src/domain/domain.dart';
 /// A `branch` is given for what happens inside commands that run at the
 /// same time.
 abstract interface class RunReporter {
+  /// Whether the output of a command is kept and passed to [commandFailed]
+  /// when the command ends, instead of being shown while it runs.
+  ///
+  /// The commands then have no terminal and no input.
+  bool get keepsOutput;
+
   /// The script, hook or step of [context] starts.
   void scriptStarted(
     Context context, {

@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:collection';
 import 'dart:math' as math;
 
 import 'package:path/path.dart' as p;
@@ -6,6 +7,45 @@ import 'package:rps/src/domain/domain.dart';
 
 class _Cancelled implements Exception {
   const _Cancelled();
+}
+
+// The end of the output of a command. Everything is written to a log from
+// the moment the output is longer than the part that is kept.
+class _KeptOutput {
+  final int _length;
+  final RunLog? Function() _openLog;
+  final _tail = ListQueue<String>();
+  var _lines = 0;
+  var _logOpened = false;
+  RunLog? _log;
+
+  _KeptOutput(this._length, this._openLog);
+
+  void add(String line) {
+    _lines++;
+    _tail.addLast(line);
+    if (_tail.length <= _length) return;
+    if (_logOpened) {
+      _log?.add(line);
+    } else {
+      _logOpened = true;
+      _log = _openLog();
+      _tail.forEach(_log?.add ?? (_) {});
+    }
+    _tail.removeFirst();
+  }
+
+  void discard() => _log?.discard();
+
+  CommandResult result(int exitCode, Duration elapsed) {
+    return CommandResult(
+      exitCode: exitCode,
+      elapsed: elapsed,
+      output: _tail.toList(),
+      hiddenLines: _lines - _tail.length,
+      log: _log?.close(),
+    );
+  }
 }
 
 class _Branch {
@@ -31,12 +71,6 @@ class ScriptRunner {
   /// Whether commands are reported instead of being run.
   final bool dryRun;
 
-  /// Whether the output of a command is kept and reported when the
-  /// command ends, instead of being shown while it runs.
-  ///
-  /// The commands then have no terminal and no input.
-  final bool captureOutput;
-
   /// How many of the last lines of a kept output are reported.
   final int outputTail;
 
@@ -61,7 +95,6 @@ class ScriptRunner {
     required this.prompt,
     required FileSystem fs,
     this.dryRun = false,
-    this.captureOutput = false,
     this.outputTail = 40,
     RunLogRepository? logs,
     this.assumeYes = false,
@@ -196,7 +229,15 @@ class ScriptRunner {
     if (dryRun) return;
 
     final info = branch?.info;
-    final kept = captureOutput ? <String>[] : null;
+    final kept = reporter.keepsOutput
+        ? _KeptOutput(
+            outputTail,
+            () => _logs?.open(
+              [if (info != null) info.label, ...event.context.basePath]
+                  .join(' '),
+            ),
+          )
+        : null;
     final watch = Stopwatch()..start();
     final exitCode = await executor.execute(
       command,
@@ -217,10 +258,14 @@ class ScriptRunner {
         (null, null) => null,
       },
     );
-    if (branch != null && branch.isCancelled) throw const _Cancelled();
+    if (branch != null && branch.isCancelled) {
+      kept?.discard();
+      throw const _Cancelled();
+    }
     if (exitCode != 0) {
       reporter.commandFailed(
-        _result(event, exitCode, watch.elapsed, kept ?? const []),
+        kept?.result(exitCode, watch.elapsed) ??
+            CommandResult(exitCode: exitCode, elapsed: watch.elapsed),
         branch: info,
       );
       throw ScriptFailedException(
@@ -231,28 +276,10 @@ class ScriptRunner {
         exitCode: exitCode,
       );
     }
+    kept?.discard();
     reporter.commandFinished(
       CommandResult(exitCode: exitCode, elapsed: watch.elapsed),
       branch: info,
-    );
-  }
-
-  // The whole output is saved only when a part of it is left out.
-  CommandResult _result(
-    CommandExecuted event,
-    int exitCode,
-    Duration elapsed,
-    List<String> lines,
-  ) {
-    final hidden = math.max(0, lines.length - outputTail);
-    return CommandResult(
-      exitCode: exitCode,
-      elapsed: elapsed,
-      output: lines.sublist(hidden),
-      hiddenLines: hidden,
-      log: hidden == 0
-          ? null
-          : _logs?.save(event.context.basePath.join(' '), lines),
     );
   }
 

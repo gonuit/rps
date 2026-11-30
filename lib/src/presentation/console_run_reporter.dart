@@ -15,6 +15,9 @@ class ConsoleRunReporter implements RunReporter {
   ConsoleRunReporter(this.console, {Console? errors})
       : errors = errors ?? console;
 
+  @override
+  bool get keepsOutput => false;
+
   String _prefix(RunBranch branch) => _colors[branch.index % _colors.length](
         '[${branch.label.padRight(branch.width)}]',
       );

@@ -8,6 +8,7 @@ const _layers = ['domain', 'data', 'presentation'];
 const _allowed = {
   'domain': {
     'dart:async',
+    'dart:collection',
     'dart:math',
     'package:collection/',
     'package:meta/',

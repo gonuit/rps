@@ -51,7 +51,6 @@ Future<int> runCli(
       prompt: prompt,
       fs: fs,
       dryRun: arguments.dryRun,
-      captureOutput: quiet,
       logs: logs,
       assumeYes: arguments.yes || environment.assumeYes,
       interactive: !unattended && environment.hasTerminal,

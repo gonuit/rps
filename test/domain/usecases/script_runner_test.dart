@@ -40,12 +40,30 @@ class _ScriptedExecutor extends Executor {
 
 class _Logs implements RunLogRepository {
   final saved = <String, List<String>>{};
+  final discarded = <String>[];
 
   @override
-  String? save(String name, List<String> lines) {
-    saved[name] = lines;
-    return '/logs/$name';
+  RunLog open(String name) => _Log(this, name);
+}
+
+class _Log implements RunLog {
+  final _Logs _logs;
+  final String _name;
+  final _lines = <String>[];
+
+  _Log(this._logs, this._name);
+
+  @override
+  void add(String line) => _lines.add(line);
+
+  @override
+  String close() {
+    _logs.saved[_name] = _lines;
+    return '/logs/$_name';
   }
+
+  @override
+  void discard() => _logs.discarded.add(_name);
 }
 
 class _Run {
@@ -105,7 +123,6 @@ void main() {
           reporter: QuietRunReporter(Console(sink: out, ansi: false)),
           prompt: FakePrompt(),
           fs: FakeFileSystem(),
-          captureOutput: true,
           outputTail: tail,
           logs: logs,
         );
@@ -143,6 +160,16 @@ void main() {
         expect(logs.saved, {
           'build apk': ['one', 'two', 'three'],
         });
+      });
+
+      test('removes the log of a long output when the command succeeds',
+          () async {
+        final (output, logs) =
+            await quiet(0, output: ['one', 'two', 'three'], tail: 2);
+
+        expect(output, startsWith('✓ build apk ('));
+        expect(logs.saved, isEmpty);
+        expect(logs.discarded, ['build apk']);
       });
     });
 

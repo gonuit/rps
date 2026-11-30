@@ -18,6 +18,9 @@ class QuietRunReporter implements RunReporter {
   QuietRunReporter(this.console, {Console? errors})
       : errors = errors ?? console;
 
+  @override
+  bool get keepsOutput => true;
+
   String _key(RunBranch? branch) => branch?.label ?? '';
 
   String _seconds(CommandResult result) =>
