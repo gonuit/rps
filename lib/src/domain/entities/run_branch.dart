@@ -3,6 +3,9 @@ class RunBranch {
   /// The name shown next to every line of its output.
   final String label;
 
+  /// Whether [label] is the path of the script that the command belongs to.
+  final bool namesScript;
+
   /// Its position among the commands that run together.
   final int index;
 
@@ -14,5 +17,6 @@ class RunBranch {
     required this.label,
     required this.index,
     required this.width,
+    this.namesScript = false,
   });
 }

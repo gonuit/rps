@@ -5,11 +5,18 @@ class ParallelBranch {
   /// Name shown in front of every line of the output.
   final String label;
 
+  /// Whether [label] is the path of the script that the branch runs.
+  final bool namesScript;
+
   /// What the branch runs, in order.
   final List<ExecutionEvent> events;
 
   /// Creates a [ParallelBranch].
-  const ParallelBranch({required this.label, required this.events});
+  const ParallelBranch({
+    required this.label,
+    required this.events,
+    this.namesScript = false,
+  });
 }
 
 /// An execution event of a script that runs several commands at the same time.

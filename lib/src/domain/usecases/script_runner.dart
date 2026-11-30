@@ -301,7 +301,12 @@ class ScriptRunner {
     final branches = [
       for (final (index, label) in labels.indexed)
         _Branch(
-          info: RunBranch(label: label, index: index, width: width),
+          info: RunBranch(
+            label: label,
+            index: index,
+            width: width,
+            namesScript: event.branches[index].namesScript,
+          ),
           cancelled: cancel.future,
         ),
     ];

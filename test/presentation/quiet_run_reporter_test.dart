@@ -105,8 +105,47 @@ void main() {
       expect(lines(out), ['✓ check [1/2] (1.2s)']);
     });
 
+    test('labels a command even when its number is part of the script name',
+        () {
+      const second = RunBranch(label: '2', index: 1, width: 1);
+      start(['e2e'], 'dart test', branch: second, step: (2, 3));
+      reporter.commandFinished(_result(), branch: second);
+
+      expect(lines(out), ['✓ 2: e2e [2/3] (1.2s)']);
+    });
+
+    test('keeps two runs of the same script apart', () {
+      const a = RunBranch(label: 'gen', index: 0, width: 3, namesScript: true);
+      const b = RunBranch(label: 'gen', index: 1, width: 3, namesScript: true);
+      start(['gen'], 'first', branch: a);
+      start(['gen'], 'second', branch: b);
+      reporter.commandFailed(_result(exitCode: 1), branch: a);
+
+      expect(lines(out)[1], r'$ first');
+    });
+
+    test('names the package when the script has the same name', () {
+      const package = RunBranch(label: 'test', index: 0, width: 4);
+      start(['test'], 'dart test', branch: package);
+      reporter.commandFinished(_result(), branch: package);
+
+      expect(lines(out), ['✓ test: test (1.2s)']);
+    });
+
+    test('names a hook like the full output does', () {
+      reporter
+        ..scriptStarted(
+          Context.root().next('build').next(r'$before'),
+          isHook: true,
+        )
+        ..commandStarted('echo clean')
+        ..commandFinished(_result());
+
+      expect(lines(out), ['✓ build before (1.2s)']);
+    });
+
     test('keeps commands that run together apart', () {
-      const a = RunBranch(label: 'lint', index: 0, width: 4);
+      const a = RunBranch(label: 'lint', index: 0, width: 4, namesScript: true);
       const b = RunBranch(label: 'ui', index: 1, width: 4);
       reporter.parallelStarted('both', 2);
       start(['lint'], 'dart analyze', branch: a);

@@ -197,6 +197,7 @@ class ScriptsParser {
                   label: _isReference(command)
                       ? command.substring(4).trim()
                       : '${index + 1}',
+                  namesScript: _isReference(command),
                   events: _command(
                     root,
                     context: context,

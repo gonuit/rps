@@ -21,7 +21,8 @@ class QuietRunReporter implements RunReporter {
   @override
   bool get keepsOutput => true;
 
-  String _key(RunBranch? branch) => branch?.label ?? '';
+  String _key(RunBranch? branch) =>
+      branch == null ? '' : '${branch.index} ${branch.label}';
 
   String _seconds(CommandResult result) =>
       '${(result.elapsed.inMilliseconds / 1000).toStringAsFixed(1)}s';
@@ -34,13 +35,14 @@ class QuietRunReporter implements RunReporter {
     String? directory,
     RunBranch? branch,
   }) {
-    final path = context.basePath.join(' ');
+    final path = context.basePath;
+    if (isHook) path.last = path.last.substring(1);
     // Commands that run together are told apart by their labels.
     final label =
-        branch == null || path.contains(branch.label) ? _package : branch.label;
+        branch == null || branch.namesScript ? _package : branch.label;
     _titles[_key(branch)] = [
       if (label != null) '$label:',
-      path,
+      ...path,
       if (step != null) '[${step.$1}/${step.$2}]',
     ].join(' ');
   }
