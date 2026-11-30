@@ -38,6 +38,16 @@ class _ScriptedExecutor extends Executor {
   }
 }
 
+class _Logs implements RunLogRepository {
+  final saved = <String, List<String>>{};
+
+  @override
+  String? save(String name, List<String> lines) {
+    saved[name] = lines;
+    return '/logs/$name';
+  }
+}
+
 class _Run {
   final FakeExecutor executor;
   final String output;
@@ -77,6 +87,65 @@ Future<_Run> _run(
 
 void main() {
   group('ScriptRunner', () {
+    group('with kept output', () {
+      Future<(String, _Logs)> quiet(
+        int exitCode, {
+        List<String> output = const ['compiling'],
+        int tail = 40,
+      }) async {
+        final out = StringBuffer();
+        final logs = _Logs();
+        final events = ScriptsParser(
+          source:
+              FakeScriptSource('scripts:\n  build:\n    apk: flutter build'),
+          platform: const FakePlatform(),
+        ).resolve(['build', 'apk']);
+        final runner = ScriptRunner(
+          executor: FakeExecutor(exitCode: exitCode, output: output),
+          reporter: QuietRunReporter(Console(sink: out, ansi: false)),
+          prompt: FakePrompt(),
+          fs: FakeFileSystem(),
+          captureOutput: true,
+          outputTail: tail,
+          logs: logs,
+        );
+        try {
+          await runner.run(events);
+        } on ScriptFailedException {
+          // The output is what is checked.
+        }
+        return (out.toString(), logs);
+      }
+
+      test('hides the output of a command that succeeds', () async {
+        final (output, logs) = await quiet(0);
+
+        expect(output, startsWith('✓ build apk ('));
+        expect(output, isNot(contains('compiling')));
+        expect(logs.saved, isEmpty);
+      });
+
+      test('reports the output of a command that fails', () async {
+        final (output, logs) = await quiet(4);
+
+        expect(output, startsWith('✗ build apk (exit 4, '));
+        expect(output, contains('\$ flutter build\ncompiling\n'));
+        expect(logs.saved, isEmpty);
+      });
+
+      test('reports the end of a long output and saves all of it', () async {
+        final (output, logs) =
+            await quiet(4, output: ['one', 'two', 'three'], tail: 2);
+
+        expect(output, contains('... 1 earlier lines are in /logs/build apk'));
+        expect(output, isNot(contains('one\n')));
+        expect(output, endsWith('two\nthree\n'));
+        expect(logs.saved, {
+          'build apk': ['one', 'two', 'three'],
+        });
+      });
+    });
+
     test('runs commands in order and stops at the first failure', () async {
       const scripts = r'''
 scripts:

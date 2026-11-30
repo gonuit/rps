@@ -18,6 +18,10 @@ class FakeEnvironment implements Environment {
   @override
   final String? stateDirectory;
   @override
+  final bool isAgent;
+  @override
+  final bool? quiet;
+  @override
   final Map<String, String> variables;
 
   const FakeEnvironment({
@@ -29,6 +33,8 @@ class FakeEnvironment implements Environment {
     this.updateCheckDisabled = false,
     this.assumeYes = false,
     this.stateDirectory,
+    this.isAgent = false,
+    this.quiet,
     this.variables = const {},
   });
 }

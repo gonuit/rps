@@ -504,6 +504,7 @@ macos:
 | `-u`, `--upgrade` | Upgrade rps to the latest version (runs `dart pub global activate rps`).   |
 | `-n`, `--dry-run` | Print the commands of a script, with hooks, without running them.          |
 | `-y`, `--yes`     | Confirm scripts that ask for [confirmation](#-confirmation).               |
+| `-q`, `--quiet`   | Show the output of a command only when it fails. See [Quiet output](#quiet-output). |
 | `-a`, `--all`     | Run the script in every package of the [workspace](#-workspaces).          |
 | `--continue`      | With `--all`, keep going after the script fails in a package.              |
 | `--parallel`      | With `--all`, run the packages at the same time.                           |
@@ -563,16 +564,42 @@ rps works without a terminal, so coding agents and other tools can use it the sa
 - **Check before running** with `rps --dry-run <script>`. It prints every command that would run, hooks included, and runs nothing.
 - **Confirm on purpose.** A script with a `confirm` question in `rps ls --json` does not run without a terminal. Pass `rps --yes <script>` only when running it is really intended.
 - **Run** with `rps <script> [arguments]`. Without a terminal there is no menu, no update notice and no colors.
+- **Keep the output short** with `rps --quiet <script>`. A command that succeeds prints one line, a command that fails prints the end of its output. See [Quiet output](#quiet-output).
 - **Run across a workspace** with `rps --all <script>`. Add `--dry-run` to see which packages define the script.
-- **Read the result** from the [exit code](#-exit-codes). Errors of rps go to stderr, the output of the script is passed through as it is.
+- **Read the result** from the [exit code](#-exit-codes). Errors of rps go to stderr, the output of the script is passed through as it is, unless the output is quiet.
 
-If the agent runs in a terminal emulator, set `CI=1` to turn off the menu and the update notice, and `NO_COLOR=1` to turn off colors.
+### Agents are detected
+
+rps recognizes that an AI coding agent started it by the environment variables the agent sets: `AI_AGENT`, `AGENT`, `CLAUDECODE`, `REPL_ID`, `CODEX_CI`, `CODEX_THREAD_ID`, or `CURSOR_EXTENSION_HOST_ROLE=agent-exec`. For an agent, also in a terminal emulator, there is no menu, no update notice and no colors, and the output is [quiet](#quiet-output).
+
+Set `RPS_AGENT=1` for an agent that rps does not recognize, or `RPS_AGENT=0` to be treated as a person.
+
+### Quiet output
+
+With `--quiet`, `-q` or `RPS_QUIET=1` the output of a command is shown only when the command fails:
+
+```
+$ rps --quiet check
+✓ check [1/3] (0.4s)
+✓ analyze (6.1s)
+✗ test (exit 1, 12.3s)
+$ dart test
+... 212 earlier lines are in /tmp/rps/20261130120005-test.log
+00:11 +41 -1: Some tests failed.
+Error! Command ended with a non zero exit code (1).
+```
+
+- A command that fails prints its last 40 lines. When there are more, all of them are saved to a file in the temporary directory and its path is printed.
+- The commands have no terminal and no input, as in `$parallel`. A script that asks questions or reads piped input needs `--no-quiet`.
+- For an agent quiet output is on by default. `--no-quiet` or `RPS_QUIET=0` brings the full output back.
+- `--dry-run` always prints every command.
 
 A short note for your `AGENTS.md` or `CLAUDE.md`:
 
 ```markdown
 Project scripts are run with rps. List them with `rps ls --json`,
 preview one with `rps --dry-run <script>` and run it with `rps <script>`.
+Only failed commands print their output; add `--no-quiet` to see all of it.
 Exit code 64 means the script does not exist, 78 means a configuration error.
 ```
 

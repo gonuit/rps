@@ -28,6 +28,9 @@ class FakeFileSystem implements FileSystem {
   String get currentDirectoryPath => _currentDirectoryPath;
 
   @override
+  String get temporaryDirectoryPath => '/tmp';
+
+  @override
   bool fileExists(String path) => files.containsKey(_normalize(path));
 
   @override

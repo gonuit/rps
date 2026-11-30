@@ -31,6 +31,15 @@ class ScriptRunner {
   /// Whether commands are reported instead of being run.
   final bool dryRun;
 
+  /// Whether the output of a command is kept and reported when the
+  /// command ends, instead of being shown while it runs.
+  ///
+  /// The commands then have no terminal and no input.
+  final bool captureOutput;
+
+  /// How many of the last lines of a kept output are reported.
+  final int outputTail;
+
   /// Whether scripts are confirmed without asking.
   final bool assumeYes;
 
@@ -41,6 +50,7 @@ class ScriptRunner {
   final Prompt prompt;
 
   final FileSystem _fs;
+  final RunLogRepository? _logs;
   final Map<String, String> _processEnvironment;
   final _envFiles = <String, Map<String, String>>{};
 
@@ -51,10 +61,14 @@ class ScriptRunner {
     required this.prompt,
     required FileSystem fs,
     this.dryRun = false,
+    this.captureOutput = false,
+    this.outputTail = 40,
+    RunLogRepository? logs,
     this.assumeYes = false,
     this.interactive = false,
     Map<String, String> processEnvironment = const {},
   })  : _fs = fs,
+        _logs = logs,
         _processEnvironment = processEnvironment;
 
   /// Runs [events] in order and stops at the first command that fails.
@@ -181,22 +195,34 @@ class ScriptRunner {
     reporter.commandStarted(command, branch: branch?.info);
     if (dryRun) return;
 
+    final info = branch?.info;
+    final kept = captureOutput ? <String>[] : null;
+    final watch = Stopwatch()..start();
     final exitCode = await executor.execute(
       command,
       shell: shell,
       environment: _environment(event),
       workingDirectory: _workingDirectory(event),
-      output: branch == null
-          ? null
-          : CommandOutput(
-              onOutput: (line) => reporter.output(line, branch: branch.info),
-              onError: (line) =>
-                  reporter.errorOutput(line, branch: branch.info),
-              cancelled: branch.cancelled,
-            ),
+      output: switch ((kept, info)) {
+        (final kept?, _) => CommandOutput(
+            onOutput: kept.add,
+            onError: kept.add,
+            cancelled: branch?.cancelled,
+          ),
+        (null, final info?) => CommandOutput(
+            onOutput: (line) => reporter.output(line, branch: info),
+            onError: (line) => reporter.errorOutput(line, branch: info),
+            cancelled: branch?.cancelled,
+          ),
+        (null, null) => null,
+      },
     );
     if (branch != null && branch.isCancelled) throw const _Cancelled();
     if (exitCode != 0) {
+      reporter.commandFailed(
+        _result(event, exitCode, watch.elapsed, kept ?? const []),
+        branch: info,
+      );
       throw ScriptFailedException(
         branch == null
             ? 'Command ended with a non zero exit code ($exitCode).'
@@ -205,7 +231,29 @@ class ScriptRunner {
         exitCode: exitCode,
       );
     }
-    reporter.commandFinished(branch: branch?.info);
+    reporter.commandFinished(
+      CommandResult(exitCode: exitCode, elapsed: watch.elapsed),
+      branch: info,
+    );
+  }
+
+  // The whole output is saved only when a part of it is left out.
+  CommandResult _result(
+    CommandExecuted event,
+    int exitCode,
+    Duration elapsed,
+    List<String> lines,
+  ) {
+    final hidden = math.max(0, lines.length - outputTail);
+    return CommandResult(
+      exitCode: exitCode,
+      elapsed: elapsed,
+      output: lines.sublist(hidden),
+      hiddenLines: hidden,
+      log: hidden == 0
+          ? null
+          : _logs?.save(event.context.basePath.join(' '), lines),
+    );
   }
 
   Future<void> _parallel(ParallelExecuted event, _Branch? parent) async {

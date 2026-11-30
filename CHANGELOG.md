@@ -23,6 +23,9 @@
 - The update notice is checked in the background, so it no longer delays scripts, and it is printed to the error output. Its state is kept in the configuration directory of the user instead of the rps package directory.
 - A quoted value followed by a comment is read correctly from an env file.
 - `rps ls` starts with `Scripts:` instead of `Commands:`.
+- Added `--quiet` (`-q`, `RPS_QUIET=1`): a command that succeeds prints one line, a command that fails prints the end of its output and the path of a file with all of it.
+- AI coding agents are recognized by the environment variables they set (`AI_AGENT`, `AGENT`, `CLAUDECODE`, `REPL_ID`, Codex and Cursor). For an agent there is no menu, no update notice and no colors, and the output is quiet. `--no-quiet` or `RPS_QUIET=0` brings the full output back, `RPS_AGENT=0` or `1` overrides the detection.
+- A command of `$parallel` no longer takes a second longer than it needs.
 - Added JSON schemas for `rps.yaml` and for the scripts in `pubspec.yaml`, so editors complete the keys and mark mistakes.
 - Added a migration guide and a "Stability" section that lists what will not change without a new major version.
 - The minimum Dart SDK is declared as 3.3. Older versions could not install rps already, because of its dependencies.

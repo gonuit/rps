@@ -4,6 +4,7 @@ library;
 export 'models/rps_yaml_model.dart';
 export 'models/update_state_model.dart';
 export 'repositories/file_project_repository.dart';
+export 'repositories/file_run_log_repository.dart';
 export 'repositories/file_update_state_repository.dart';
 export 'repositories/file_workspace_repository.dart';
 export 'sources/process_executor.dart';

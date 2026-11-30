@@ -158,6 +158,15 @@ void main() {
       );
     });
 
+    test('reads --quiet and --no-quiet, and nothing when neither is given', () {
+      expect(RpsArguments.parse(['build']).quiet, isNull);
+      expect(RpsArguments.parse(['--quiet', 'build']).quiet, isTrue);
+      expect(RpsArguments.parse(['-q', 'build']).quiet, isTrue);
+      expect(RpsArguments.parse(['--no-quiet', 'build']).quiet, isFalse);
+      expect(RpsArguments.parse(['run', '--quiet', 'build']).quiet, isTrue);
+      expect(RpsArguments.parse(['build', '--quiet']).quiet, isNull);
+    });
+
     test('describes the options', () {
       expect(RpsArguments.optionsUsage, contains('--help'));
       expect(RpsArguments.optionsUsage, contains('--version'));

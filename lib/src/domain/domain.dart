@@ -2,6 +2,7 @@
 library;
 
 export 'entities/command_output.dart';
+export 'entities/command_result.dart';
 export 'entities/context.dart';
 export 'entities/environment_variable.dart';
 export 'entities/events/command_executed.dart';
@@ -28,6 +29,7 @@ export 'ports/package_registry.dart';
 export 'ports/platform.dart';
 export 'ports/project_repository.dart';
 export 'ports/prompt.dart';
+export 'ports/run_log_repository.dart';
 export 'ports/run_reporter.dart';
 export 'ports/scripts_source.dart';
 export 'ports/update_state_repository.dart';

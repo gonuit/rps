@@ -39,6 +39,7 @@ Future<int> runApp(
     platform: platform,
     fs: fs,
     projects: FileProjectRepository(fs),
+    logs: FileRunLogRepository(fs: fs, clock: clock),
     workspaces: FileWorkspaceRepository(fs),
     createExecutor: (shell) => executor ?? ProcessExecutor(shell: shell),
     updateChecker: stateDirectory == null

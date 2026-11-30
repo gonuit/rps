@@ -12,5 +12,6 @@ export 'commands/version.dart';
 export 'console.dart';
 export 'console_run_reporter.dart';
 export 'models/script_list_dto.dart';
+export 'quiet_run_reporter.dart';
 export 'terminal_prompt.dart';
 export 'update_notifier.dart';

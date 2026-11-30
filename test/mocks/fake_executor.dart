@@ -1,11 +1,17 @@
 import 'package:rps/src/rps.dart';
 
 class FakeExecutor extends Executor {
-  FakeExecutor({this.exitCode = 0, List<String>? executions})
-      : executions = executions ?? [],
+  FakeExecutor({
+    this.exitCode = 0,
+    List<String>? executions,
+    this.output = const [],
+  })  : executions = executions ?? [],
         super(shell: const PosixShell());
 
   final int exitCode;
+
+  /// Lines that every command writes when its output is captured.
+  final List<String> output;
   final List<String> executions;
   final List<String?> workingDirectories = [];
   final List<Shell?> shells = [];
@@ -23,6 +29,7 @@ class FakeExecutor extends Executor {
     workingDirectories.add(workingDirectory);
     shells.add(shell);
     environments.add(environment);
+    this.output.forEach(output?.onOutput ?? (_) {});
     return exitCode;
   }
 }

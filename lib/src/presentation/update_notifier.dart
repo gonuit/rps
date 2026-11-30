@@ -5,6 +5,7 @@ import 'package:rps/src/presentation/presentation.dart';
 /// Whether the update check may run in the given [environment].
 bool shouldCheckForUpdates(Environment environment) =>
     !environment.isCI &&
+    !environment.isAgent &&
     environment.stdoutHasTerminal &&
     !environment.updateCheckDisabled;
 

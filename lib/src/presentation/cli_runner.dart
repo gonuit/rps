@@ -11,11 +11,16 @@ Future<int> runCli(
   required Platform platform,
   required FileSystem fs,
   required ProjectRepository projects,
+  required RunLogRepository logs,
   required WorkspaceRepository workspaces,
   required Executor Function(Shell shell) createExecutor,
   UpdateChecker? updateChecker,
 }) async {
-  final color = !RpsArguments.disablesColor(args) && !environment.noColor;
+  // An agent is treated like CI: no menu, no update notice and no colors.
+  final unattended = environment.isCI || environment.isAgent;
+  final color = !RpsArguments.disablesColor(args) &&
+      !environment.noColor &&
+      !environment.isAgent;
   final out = console.withAnsi(color && environment.stdoutHasTerminal);
   final errors = Console(
     sink: errorSink,
@@ -36,14 +41,20 @@ Future<int> runCli(
     ScriptsSource getScriptSource() => project.scripts;
 
     final prompt = TerminalPrompt(out);
+    final quiet = !arguments.dryRun &&
+        (arguments.quiet ?? environment.quiet ?? environment.isAgent);
     late final runner = ScriptRunner(
       executor: createExecutor(project.shell(platform)),
-      reporter: ConsoleRunReporter(out, errors: errors),
+      reporter: quiet
+          ? QuietRunReporter(out, errors: errors)
+          : ConsoleRunReporter(out, errors: errors),
       prompt: prompt,
       fs: fs,
       dryRun: arguments.dryRun,
+      captureOutput: quiet,
+      logs: logs,
       assumeYes: arguments.yes || environment.assumeYes,
-      interactive: !environment.isCI && environment.hasTerminal,
+      interactive: !unattended && environment.hasTerminal,
       processEnvironment: environment.variables,
     );
 
@@ -74,7 +85,7 @@ Future<int> runCli(
           platform: platform,
         ).run(arguments.script);
       case RpsAction.select:
-        if (environment.isCI) {
+        if (unattended) {
           throw RpsUsageException('No command has been matched.');
         } else if (runner.interactive) {
           await ScriptSelectionCommand(

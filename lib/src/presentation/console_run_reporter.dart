@@ -57,9 +57,12 @@ class ConsoleRunReporter implements RunReporter {
       _print(branch, '${boldGreen(r'$')} ${bold(command)}\n');
 
   @override
-  void commandFinished({RunBranch? branch}) {
+  void commandFinished(CommandResult result, {RunBranch? branch}) {
     if (branch == null) console.writeln();
   }
+
+  @override
+  void commandFailed(CommandResult result, {RunBranch? branch}) {}
 
   @override
   void referenceStarted(String command, {RunBranch? branch}) =>

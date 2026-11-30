@@ -18,7 +18,10 @@ abstract interface class RunReporter {
   void commandStarted(String command, {RunBranch? branch});
 
   /// The command has ended successfully.
-  void commandFinished({RunBranch? branch});
+  void commandFinished(CommandResult result, {RunBranch? branch});
+
+  /// The command has ended with an exit code that is not zero.
+  void commandFailed(CommandResult result, {RunBranch? branch});
 
   /// The script that [command] refers to starts.
   void referenceStarted(String command, {RunBranch? branch});

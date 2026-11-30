@@ -9,7 +9,8 @@ Future<RpsResult> _runProcess(List<String> args, {bool ci = false}) async {
   final result = await Process.run(
     'dart',
     ['run', 'bin/rps.dart', ...args],
-    environment: ci ? {'CI': 'true'} : null,
+    // Results must not depend on whether an agent runs the tests.
+    environment: {'RPS_AGENT': '0', if (ci) 'CI': 'true'},
   );
   return RpsResult(
     exitCode: result.exitCode,
@@ -43,7 +44,7 @@ Future<ProcessResult> _runIn(
       Platform.resolvedExecutable,
       ['${Directory.current.path}/bin/rps.dart', ...args],
       workingDirectory: directory.path,
-      environment: {'CI': 'true', ...environment},
+      environment: {'CI': 'true', 'RPS_AGENT': '0', ...environment},
     );
     verify?.call(directory);
     return result;
@@ -293,6 +294,55 @@ void main() {
       });
     });
 
+    group('quiet output', () {
+      const yaml = 'name: app\nscripts:\n'
+          '  ok: dart --version\n'
+          '  bad: dart definitely-not-a-command\n';
+
+      test('--quiet prints one line for a command that succeeds', () async {
+        final result = await _runIn(yaml, ['--quiet', 'ok']);
+
+        expect(result.exitCode, equals(0));
+        expect(result.stdout, startsWith('✓ ok ('));
+        expect('${result.stdout}${result.stderr}', isNot(contains('SDK')));
+      });
+
+      test('--quiet prints the output of a command that fails', () async {
+        final result = await _runIn(yaml, ['--quiet', 'bad']);
+
+        expect(result.exitCode, isNot(0));
+        expect(result.stdout, startsWith('✗ bad (exit '));
+        expect(result.stdout, contains('dart definitely-not-a-command'));
+        expect(result.stdout, contains('definitely-not-a-command'));
+        expect(result.stderr, contains('Error!'));
+      });
+
+      test('an AI agent gets quiet output, unless it refuses it', () async {
+        const agent = {'RPS_AGENT': '', 'CLAUDECODE': '1'};
+        final detected = await _runIn(yaml, ['ok'], environment: agent);
+        final flag =
+            await _runIn(yaml, ['--no-quiet', 'ok'], environment: agent);
+        final variable = await _runIn(
+          yaml,
+          ['ok'],
+          environment: {...agent, 'RPS_QUIET': '0'},
+        );
+        final person = await _runIn(yaml, ['ok']);
+
+        expect(detected.stdout, startsWith('✓ ok ('));
+        for (final full in [flag, variable, person]) {
+          expect(full.stdout, contains(r'$ dart --version'));
+        }
+      });
+
+      test('RPS_QUIET=1 turns quiet output on', () async {
+        final result =
+            await _runIn(yaml, ['ok'], environment: {'RPS_QUIET': '1'});
+
+        expect(result.stdout, startsWith('✓ ok ('));
+      });
+    });
+
     group('exit codes', () {
       test('configuration errors exit with 78', () async {
         final noScripts = await _runIn('name: app\n', ['build']);
@@ -331,7 +381,7 @@ void main() {
           Platform.resolvedExecutable,
           ['${Directory.current.path}/bin/rps.dart', 'build'],
           workingDirectory: directory.path,
-          environment: {'CI': 'true'},
+          environment: {'CI': 'true', 'RPS_AGENT': '0'},
         );
 
         expect(result.exitCode, equals(78));
@@ -414,7 +464,7 @@ void main() {
             Platform.resolvedExecutable,
             ['${Directory.current.path}/bin/rps.dart', 'cat'],
             workingDirectory: directory.path,
-            environment: {'CI': 'true'},
+            environment: {'CI': 'true', 'RPS_AGENT': '0'},
           );
           process.stdin.writeln('piped-data');
           await process.stdin.close();

@@ -33,6 +33,7 @@ class RpsArguments {
   static const _noColor = 'no-color';
   static const _yes = 'yes';
   static const _all = 'all';
+  static const _quiet = 'quiet';
   static const _continue = 'continue';
   static const _parallel = 'parallel';
   static const _json = 'json';
@@ -51,6 +52,13 @@ class RpsArguments {
       abbr: 'y',
       negatable: false,
       help: 'Confirms scripts that ask for confirmation.',
+    )
+    ..addFlag(
+      _quiet,
+      abbr: 'q',
+      defaultsTo: null,
+      help: 'Shows the output of a command only when it fails. '
+          'On for AI agents.',
     )
     ..addFlag(
       _all,
@@ -146,6 +154,9 @@ class RpsArguments {
   /// Whether scripts that ask for confirmation are confirmed.
   final bool yes;
 
+  /// Whether quiet output is asked for or refused, if either.
+  final bool? quiet;
+
   /// Whether the script runs in every package of the workspace.
   final bool all;
 
@@ -167,6 +178,7 @@ class RpsArguments {
     this.noColor = false,
     this.dryRun = false,
     this.yes = false,
+    this.quiet,
     this.all = false,
     this.continueOnError = false,
     this.parallel = false,
@@ -210,6 +222,12 @@ class RpsArguments {
     final noColor = flag(_noColor);
     final dryRun = flag(_dryRun);
     final yes = flag(_yes);
+    bool? quietIn(ArgResults? results) => results != null &&
+            results.options.contains(_quiet) &&
+            results.wasParsed(_quiet)
+        ? results.flag(_quiet)
+        : null;
+    final quiet = quietIn(command) ?? quietIn(results);
     final all = flag(_all);
     final workspaceOptions = {
       _continue: flag(_continue),
@@ -239,6 +257,7 @@ class RpsArguments {
         noColor: noColor,
         dryRun: dryRun,
         yes: yes,
+        quiet: quiet,
         json: command?.name == _ls && command!.flag(_json),
         script: script,
       );

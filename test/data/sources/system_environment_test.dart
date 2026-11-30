@@ -17,6 +17,47 @@ void main() {
       expect(SystemEnvironment.isCIValue('0'), isFalse);
     });
 
+    test('isAgentIn recognizes the variables set by AI agents', () {
+      for (final name in const [
+        'AI_AGENT',
+        'AGENT',
+        'CLAUDECODE',
+        'REPL_ID',
+        'CODEX_CI',
+        'CODEX_THREAD_ID',
+      ]) {
+        expect(SystemEnvironment.isAgentIn({name: '1'}), isTrue, reason: name);
+      }
+      expect(
+        SystemEnvironment.isAgentIn(
+          const {'CURSOR_EXTENSION_HOST_ROLE': 'agent-exec'},
+        ),
+        isTrue,
+      );
+    });
+
+    test('isAgentIn is false for a person and for switched off variables', () {
+      expect(SystemEnvironment.isAgentIn(const {'HOME': '/home/u'}), isFalse);
+      expect(SystemEnvironment.isAgentIn(const {'AGENT': '0'}), isFalse);
+      expect(SystemEnvironment.isAgentIn(const {'CLAUDECODE': ''}), isFalse);
+      expect(
+        SystemEnvironment.isAgentIn(
+          const {'CURSOR_EXTENSION_HOST_ROLE': 'user'},
+        ),
+        isFalse,
+      );
+    });
+
+    test('RPS_AGENT overrides the detection both ways', () {
+      expect(
+        SystemEnvironment.isAgentIn(
+          const {'CLAUDECODE': '1', 'RPS_AGENT': '0'},
+        ),
+        isFalse,
+      );
+      expect(SystemEnvironment.isAgentIn(const {'RPS_AGENT': '1'}), isTrue);
+    });
+
     test('isNoColorValue treats any non-empty value as set', () {
       expect(SystemEnvironment.isNoColorValue('1'), isTrue);
       expect(SystemEnvironment.isNoColorValue('false'), isTrue);

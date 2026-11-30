@@ -33,6 +33,15 @@ class SystemEnvironment implements Environment {
   bool get assumeYes => isCIValue(_value(EnvironmentVariable.yes));
 
   @override
+  bool get isAgent => isAgentIn(variables);
+
+  @override
+  bool? get quiet {
+    final value = _value(EnvironmentVariable.quiet);
+    return value == null || value.isEmpty ? null : isCIValue(value);
+  }
+
+  @override
   bool get isCI => isCIValue(_value(EnvironmentVariable.ci));
 
   @override
@@ -65,6 +74,27 @@ class SystemEnvironment implements Environment {
     }
     if (base == null) return null;
     return isWindows ? '$base\\rps' : '$base/rps';
+  }
+
+  // Set by Claude Code, Replit and Codex, or by any agent that follows the
+  // `AI_AGENT` or `AGENT` convention.
+  static const _agentVariables = [
+    'AI_AGENT',
+    'AGENT',
+    'CLAUDECODE',
+    'REPL_ID',
+    'CODEX_CI',
+    'CODEX_THREAD_ID',
+  ];
+
+  /// Whether the [environment] variables are those of an AI coding agent.
+  ///
+  /// `RPS_AGENT` overrides the detection.
+  static bool isAgentIn(Map<String, String> environment) {
+    final override = environment[EnvironmentVariable.agent.key];
+    if (override != null && override.isNotEmpty) return isCIValue(override);
+    return _agentVariables.any((name) => isCIValue(environment[name])) ||
+        environment['CURSOR_EXTENSION_HOST_ROLE'] == 'agent-exec';
   }
 
   /// Whether [value] of an on/off variable such as `CI` turns it on.

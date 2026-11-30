@@ -61,6 +61,7 @@ The exit code of a failed script is passed through as before.
 
 - Colors, the update notice and the script menu appear only in a terminal. Output piped to a file or another program has no color codes.
 - The update notice is printed to the error output and no longer delays the script. It is checked in the background and shown on the next run.
+- When an AI coding agent starts rps, the output of a command is shown only when the command fails, and the command has no terminal and no input. `--no-quiet` or `RPS_QUIET=0` brings the full output back; `RPS_AGENT=0` turns the detection off.
 - `rps ls` starts with `Scripts:` instead of `Commands:`. For tools, use `rps ls --json`, which is stable.
 
 ### Dart API

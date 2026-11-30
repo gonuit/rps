@@ -12,6 +12,9 @@ class SystemFileSystem implements FileSystem {
   String get currentDirectoryPath => io.Directory.current.path;
 
   @override
+  String get temporaryDirectoryPath => io.Directory.systemTemp.path;
+
+  @override
   bool fileExists(String path) => io.File(path).existsSync();
 
   @override

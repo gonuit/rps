@@ -3,6 +3,12 @@ abstract interface class Environment {
   /// Whether the process is running in a CI environment.
   bool get isCI;
 
+  /// Whether rps is started by an AI coding agent.
+  bool get isAgent;
+
+  /// Whether quiet output is turned on or off with `RPS_QUIET`, if set.
+  bool? get quiet;
+
   /// Whether stdin is attached to a terminal, so the user can be prompted.
   bool get hasTerminal;
 

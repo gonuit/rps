@@ -3,6 +3,9 @@ abstract interface class FileSystem {
   /// Returns the path of the current working directory.
   String get currentDirectoryPath;
 
+  /// Returns the path of the directory for temporary files.
+  String get temporaryDirectoryPath;
+
   /// Returns `true` if a file exists at [path].
   bool fileExists(String path);
 
