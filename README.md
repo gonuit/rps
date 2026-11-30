@@ -590,7 +590,7 @@ Error! Command ended with a non zero exit code (1).
 ```
 
 - A command that fails prints its last 40 lines. When there are more, all of them are saved to a file in the temporary directory and its path is printed.
-- The commands have no terminal and no input, as in `$parallel`. A script that asks questions or reads piped input needs `--no-quiet`.
+- The commands have no terminal and no input, as in `$parallel`: `echo data | rps --quiet script` passes nothing to the script. A script that asks questions or reads piped input needs `--no-quiet`.
 - For an agent quiet output is on by default. `--no-quiet` or `RPS_QUIET=0` brings the full output back.
 - `--dry-run` always prints every command.
 
@@ -599,7 +599,8 @@ A short note for your `AGENTS.md` or `CLAUDE.md`:
 ```markdown
 Project scripts are run with rps. List them with `rps ls --json`,
 preview one with `rps --dry-run <script>` and run it with `rps <script>`.
-Only failed commands print their output; add `--no-quiet` to see all of it.
+Only failed commands print their output; add `--no-quiet` to see all of it
+or to pipe input into a script.
 Exit code 64 means the script does not exist, 78 means a configuration error.
 ```
 
