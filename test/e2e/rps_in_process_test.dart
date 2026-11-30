@@ -1,53 +1,26 @@
-import 'package:rps/rps.dart';
-import 'package:rps/src/cli/cli_runner.dart';
-import 'package:rps/src/cli/executor.dart';
-import 'package:rps/src/update_check/clock.dart';
-import 'package:rps/src/utils/environment.dart';
-import 'package:rps/src/utils/file_system.dart';
-import 'package:rps/src/utils/platform.dart';
 import 'package:test/test.dart';
 
-import '../mocks/fake_platform.dart';
+import '../mocks/fake_environment.dart';
+import '../mocks/fake_executor.dart';
 import '../mocks/stream_sink_controller.dart';
 import 'shared_e2e_tests.dart';
-
-class _CiEnvironment implements Environment {
-  final bool _isCI;
-  const _CiEnvironment(this._isCI);
-
-  @override
-  bool get isCI => _isCI;
-
-  @override
-  bool get hasTerminal => true;
-}
-
-class _NoOpExecutor extends Executor {
-  _NoOpExecutor()
-      : super(
-          interpreter: null,
-          platform: const FakePlatform(),
-          fs: const SystemFileSystem(),
-        );
-
-  @override
-  Future<int> execute(String command) async => 0;
-}
+import 'package:rps/src/app.dart';
+import 'package:rps/src/rps.dart';
 
 Future<RpsResult> _runInProcess(List<String> args, {bool ci = false}) async {
   final stdoutSink = StreamSinkController();
   final stderrSink = StreamSinkController();
   final console = Console(sink: stdoutSink);
 
-  final exitCode = await runCli(
+  final exitCode = await runApp(
     args,
     console: console,
     errorSink: stderrSink,
-    environment: _CiEnvironment(ci),
+    environment: FakeEnvironment(isCI: ci),
     platform: const SystemPlatform(),
     fs: const SystemFileSystem(),
     clock: const SystemClock(),
-    executor: _NoOpExecutor(),
+    executor: FakeExecutor(),
   );
 
   return RpsResult(

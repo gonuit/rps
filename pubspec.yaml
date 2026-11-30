@@ -1,6 +1,6 @@
 name: rps
-description: rps (Run Pubspec Script) allows you to define and run scripts from pubspec.yaml.
-version: 0.11.0
+description: rps (Run Pubspec Script) is a script runner for Dart and Flutter. Define scripts in pubspec.yaml or rps.yaml and run them with one short command.
+version: 0.12.0-beta.2
 repository: https://github.com/gonuit/rps
 homepage: https://github.com/gonuit/rps
 issue_tracker: https://github.com/gonuit/rps/issues
@@ -17,7 +17,7 @@ executables:
   rps:
 
 environment:
-  sdk: ">=3.0.0 <4.0.0"
+  sdk: ^3.3.0
 
 scripts:
   # run is a default script. To use it, simply type
@@ -27,7 +27,7 @@ scripts:
     $description: Runs the app in development mode
   # you can define more commands like this: "rps gen"
   gen:
-    $script: echo "flutter pub run build_runner watch --delete-conflicting-outputs"
+    $script: echo "dart run build_runner watch --delete-conflicting-outputs"
     $description: Generates code with build_runner in watch mode
   # positional arguments example: rps target apk
   target:
@@ -70,7 +70,7 @@ scripts:
       # define the default script
       $default: echo "rm -rf ./app/cache"
       # And different script for the windows platform.
-      $windows: echo "rd /s /q app\cache"
+      $windows: echo "Remove-Item -Recurse -Force app\cache"
       # linux specific
       $linux: echo "rm -rf /var/cache/app"
       # macos specific
@@ -83,15 +83,15 @@ scripts:
     echo "flutter pub get"
 
 dependencies:
+  args: ^2.5.0
   yaml: ^3.1.2
   path: ^1.8.3
-  ffi: ^2.1.0
   meta: ^1.10.0
   pub_semver: ^2.1.4
   collection: ^1.18.0
-  prompts: ^2.0.0
   http: ^1.2.2
 
 dev_dependencies:
+  json_schema: ^5.2.2
   lints: ^5.1.0
   test: ^1.25.8

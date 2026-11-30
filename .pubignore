@@ -1,12 +1,5 @@
-# Native library source and build config. Only the compiled binaries in
-# native/ are used at runtime via FFI; consumers don't build from source.
-rps_lib/
-
 # Tests are not needed by package consumers.
 test/
-
-# Runtime state file (pub.dev version cache) — never publish.
-rps.config
 
 # Local scripts override file.
 rps.yaml

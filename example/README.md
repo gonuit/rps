@@ -4,7 +4,7 @@ Define scripts in your `pubspec.yaml`:
 
 ```yaml
 scripts:
-  gen: flutter pub run build_runner build --delete-conflicting-outputs
+  gen: dart run build_runner build --delete-conflicting-outputs
   build:
     web:
       $script: flutter build web --flavor production -t lib/main.dart

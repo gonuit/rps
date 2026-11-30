@@ -1,11 +1,8 @@
-/// Run Project Scripts — a script runner for Dart and Flutter projects.
+/// Run Pubspec Script, a script runner for Dart and Flutter projects.
+///
+/// rps is a command line tool: its commands, options, script format, JSON
+/// output and exit codes are stable. This library only starts the tool.
+/// Everything under `src` is internal and may change in any release.
 library;
 
-export 'src/cli/commands/run_command.dart';
-export 'src/bindings/execute.dart';
-export 'src/cli/console.dart';
-export 'src/exceptions/rps_exception.dart';
-export 'src/sources/pubspec.dart';
-export 'src/scripts_parser/export.dart';
-export 'src/sources/rps_yaml.dart';
-export 'src/utils/shell_quote.dart';
+export 'src/app.dart' show runRps;
