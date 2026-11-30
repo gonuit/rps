@@ -75,12 +75,9 @@ class ScriptsParser {
 
   late final ScriptNode _root = _analyzer.analyze(_source.getScripts());
 
-  ScriptNode _analyze() => _root;
-
   /// Lists all scripts of the scripts source.
   List<ScriptInfo> listScripts() {
-    final root = _analyze();
-    return _listCommands(root, Context.root(), const [], _settings).toList();
+    return _listCommands(_root, Context.root(), const [], _settings).toList();
   }
 
   Iterable<ScriptInfo> _listCommands(
@@ -111,7 +108,7 @@ class ScriptsParser {
 
   /// Whether a script or a group exists under the given [keys].
   bool contains(List<String> keys) {
-    ScriptNode? node = _analyze();
+    ScriptNode? node = _root;
     for (final key in keys) {
       node = node is ScriptGroup ? node.children[key] : null;
     }
@@ -131,7 +128,7 @@ class ScriptsParser {
 
   /// Whether [arguments] start with the path of a script or a group.
   bool defines(List<String> arguments) {
-    ScriptNode? node = _analyze();
+    ScriptNode? node = _root;
     for (final key in arguments) {
       if (node is! ScriptGroup) break;
       node = node.children[key];
@@ -141,19 +138,15 @@ class ScriptsParser {
 
   /// Resolves [arguments] into an ordered list of execution events.
   List<ExecutionEvent> resolve(List<String> arguments) {
-    final root = _analyze();
-    var context = Context.root();
-    ScriptNode? node = root;
-    var scope = _settings;
-    // If command is not specified, fallback to run
-    if (arguments.isEmpty) {
-      node = root is ScriptGroup ? root.children['run'] : null;
-      context = context.next('run');
-      scope = scope.enter(root);
-    }
-
-    return _resolveNode(root, node, context, arguments, const [], scope)
-        .toList();
+    return _resolveNode(
+      _root,
+      _root,
+      Context.root(),
+      // Without a script the one named "run" is meant.
+      arguments.isEmpty ? const ['run'] : arguments,
+      const [],
+      _settings,
+    ).toList();
   }
 
   Iterable<ExecutionEvent> _resolveNode(
@@ -246,7 +239,7 @@ class ScriptsParser {
         final nextKey = arguments.firstOrNull;
         if (nextKey == null) {
           throw RpsUsageException(
-            'Missing script. Command: "${context.path}" '
+            'Missing script. Command: "${context.basePath.join(' ')}" '
             'is not a full path.',
           );
         }

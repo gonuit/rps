@@ -692,6 +692,47 @@ scripts:
           equals('echo default-run'));
     });
 
+    test('the default run script is wrapped in the hooks of the root', () {
+      final parser = ScriptsParser(
+        source: FakeScriptSource(r'''
+name: test
+scripts:
+  $before: echo before
+  $after: echo after
+  run: echo default-run
+'''),
+        platform: const FakePlatform(),
+      );
+
+      expect(
+        parser.resolve([]).whereType<CommandExecuted>().map((e) => e.command),
+        ['echo before', 'echo default-run', 'echo after'],
+      );
+    });
+
+    test('names the group when its path is not a full script path', () {
+      final parser = ScriptsParser(
+        source: FakeScriptSource('''
+name: test
+scripts:
+  build:
+    web: echo web
+'''),
+        platform: const FakePlatform(),
+      );
+
+      expect(
+        () => parser.resolve(['build']),
+        throwsA(
+          isA<RpsUsageException>().having(
+            (error) => error.message,
+            'message',
+            'Missing script. Command: "build" is not a full path.',
+          ),
+        ),
+      );
+    });
+
     test('throws on platform-specific with no match in execute path', () {
       final scripts = r'''
 name: test
