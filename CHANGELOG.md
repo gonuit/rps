@@ -1,7 +1,7 @@
 ## 0.12.0-beta.2
 - Added `$steps`: a script can run several commands and references one after another and stops at the first one that fails.
 - Added `$parallel`: a script can run commands at the same time, with every line of the output labeled with its command.
-  - When one command fails, the others are stopped.
+  - When one command fails, the others are stopped, together with everything they started. What still runs after 5 seconds is killed.
 - Added named arguments. A script declares them with `$args`, uses them as `${name}` and gets them as `--name value` or `--name=value`.
 - Added `$env` and `$envFile` to set environment variables for a script or a group of scripts.
 - Added `$cwd` to run a script or a group of scripts in another directory.

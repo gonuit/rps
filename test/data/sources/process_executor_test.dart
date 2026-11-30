@@ -131,6 +131,62 @@ void main() {
       expect(watch.elapsed, lessThan(const Duration(seconds: 30)));
     });
 
+    group('a cancelled command', () {
+      Future<(int, int, Duration)> cancelAfterPid(
+        String command, {
+        Duration stopGrace = const Duration(seconds: 5),
+      }) async {
+        final cancel = Completer<void>();
+        late int pid;
+        final watch = Stopwatch()..start();
+        final code = await runProcess(
+          command,
+          shell: shell,
+          stopGrace: stopGrace,
+          output: CommandOutput(
+            onOutput: (line) {
+              pid = int.parse(line);
+              cancel.complete();
+            },
+            onError: (_) {},
+            cancelled: cancel.future,
+          ),
+        );
+        return (code, pid, watch.elapsed);
+      }
+
+      Future<bool> isRunning(int pid) async =>
+          (await listProcesses()).any((entry) => entry.pid == pid);
+
+      test('takes down what its programs started', () async {
+        final (_, pid, elapsed) = await cancelAfterPid(
+          "sh -c 'sleep 60 & echo \$!; wait' & wait",
+        );
+
+        expect(await isRunning(pid), isFalse);
+        expect(elapsed, lessThan(const Duration(seconds: 4)));
+      });
+
+      test('is killed when it does not end in time', () async {
+        final (code, _, elapsed) = await cancelAfterPid(
+          r"trap '' TERM; echo $$; sleep 60",
+          stopGrace: const Duration(milliseconds: 300),
+        );
+
+        expect(code, equals(137));
+        expect(elapsed, lessThan(const Duration(seconds: 10)));
+      });
+
+      test('leaves nothing behind that ignores the request', () async {
+        final (_, pid, _) = await cancelAfterPid(
+          "sh -c 'trap \"\" TERM; sleep 60' & echo \$!; wait",
+          stopGrace: const Duration(milliseconds: 300),
+        );
+
+        expect(await isRunning(pid), isFalse);
+      });
+    }, testOn: '!windows');
+
     test('fails when the interpreter cannot be started', () {
       expect(
         () => runProcess(

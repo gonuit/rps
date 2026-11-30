@@ -8,6 +8,7 @@ export 'repositories/file_run_log_repository.dart';
 export 'repositories/file_update_state_repository.dart';
 export 'repositories/file_workspace_repository.dart';
 export 'sources/process_executor.dart';
+export 'sources/process_tree.dart';
 export 'sources/pub_dev_api.dart';
 export 'sources/pubspec.dart';
 export 'sources/rps_yaml.dart';

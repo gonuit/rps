@@ -315,6 +315,7 @@ $ rps verify
 
 - A reference is labeled with its script, a plain command with its number.
 - When one command fails, the others are stopped and rps exits with the exit code of the failed one.
+- A stopped command is asked to end together with everything it started. What still runs after 5 seconds is killed.
 - The commands have no terminal: they cannot ask for input, and most programs turn their colors off.
 - `$parallel` can be a step of `$steps`, and the other way round, through references.
 

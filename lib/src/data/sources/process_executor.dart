@@ -1,9 +1,18 @@
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io' as io;
+import 'package:rps/src/data/data.dart';
 import 'package:rps/src/domain/domain.dart';
 
-Future<void> _stop(io.Process process) async {
+const _poll = Duration(milliseconds: 50);
+
+// Asks the command and everything it started to end, and kills what is
+// still running after [grace].
+Future<void> _stop(
+  io.Process process, {
+  required Duration grace,
+  required bool Function() hasExited,
+}) async {
   if (io.Platform.isWindows) {
     try {
       await io.Process.run('taskkill', ['/T', '/F', '/PID', '${process.pid}']);
@@ -15,13 +24,29 @@ Future<void> _stop(io.Process process) async {
 
   // The interpreter is paused so it cannot start anything new meanwhile.
   process.kill(io.ProcessSignal.sigstop);
-  try {
-    await io.Process.run('pkill', ['-TERM', '-P', '${process.pid}']);
-  } on io.ProcessException {
-    // Without pkill only the interpreter itself is stopped.
+  final started = descendantsOf(process.pid, await listProcesses());
+  for (final entry in started) {
+    io.Process.killPid(entry.pid, io.ProcessSignal.sigterm);
   }
   process.kill(io.ProcessSignal.sigterm);
   process.kill(io.ProcessSignal.sigcont);
+
+  final watch = Stopwatch()..start();
+  while (true) {
+    await Future<void>.delayed(_poll);
+    final running = await listProcesses();
+    final left = {
+      ...started.where(running.contains),
+      if (!hasExited()) ...descendantsOf(process.pid, running),
+    };
+    if (hasExited() && left.isEmpty) return;
+    if (watch.elapsed < grace) continue;
+    for (final entry in left) {
+      io.Process.killPid(entry.pid, io.ProcessSignal.sigkill);
+    }
+    if (!hasExited()) process.kill(io.ProcessSignal.sigkill);
+    return;
+  }
 }
 
 /// Executes [command] in the [shell] and returns its exit code.
@@ -29,12 +54,16 @@ Future<void> _stop(io.Process process) async {
 /// [environment] is added to the environment of this process. The command
 /// uses the terminal of this process, unless [output] is given: then its
 /// output is passed there line by line and it gets no input.
+///
+/// A command that is told to stop gets [stopGrace] to end, together with
+/// everything it started. What is still running then is killed.
 Future<int> runProcess(
   String command, {
   required Shell shell,
   Map<String, String>? environment,
   String? workingDirectory,
   CommandOutput? output,
+  Duration stopGrace = const Duration(seconds: 5),
 }) async {
   final io.Process process;
   try {
@@ -54,6 +83,10 @@ Future<int> runProcess(
   }
 
   var cancelled = false;
+  var exited = false;
+  Future<void>? stopping;
+  void stop() =>
+      stopping ??= _stop(process, grace: stopGrace, hasExited: () => exited);
   final lines = <StreamSubscription<String>>[];
   // Taken when listening starts: a stream that has already ended would
   // never complete a future asked for later.
@@ -73,17 +106,19 @@ Future<int> runProcess(
     }
     output.cancelled?.then((_) {
       cancelled = true;
-      return _stop(process);
+      stop();
     }).ignore();
   }
 
   final subscriptions = [
     io.ProcessSignal.sigint.watch().listen((_) {}),
     if (!io.Platform.isWindows)
-      io.ProcessSignal.sigterm.watch().listen((_) => _stop(process)),
+      io.ProcessSignal.sigterm.watch().listen((_) => stop()),
   ];
   try {
     final exitCode = await process.exitCode;
+    exited = true;
+    await stopping;
     if (!cancelled) {
       await Future.wait(finished)
           .timeout(const Duration(seconds: 1), onTimeout: () => const []);
@@ -98,8 +133,14 @@ Future<int> runProcess(
 
 /// An [Executor] that starts real processes.
 class ProcessExecutor extends Executor {
+  /// How long a command that is told to stop has to end.
+  final Duration stopGrace;
+
   /// Creates a [ProcessExecutor].
-  const ProcessExecutor({required super.shell});
+  const ProcessExecutor({
+    required super.shell,
+    this.stopGrace = const Duration(seconds: 5),
+  });
 
   @override
   Future<int> execute(
@@ -115,6 +156,7 @@ class ProcessExecutor extends Executor {
       environment: environment,
       workingDirectory: workingDirectory,
       output: output,
+      stopGrace: stopGrace,
     );
   }
 }
