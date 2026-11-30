@@ -83,6 +83,7 @@ Future<int> runProcess(
   }
 
   var cancelled = false;
+  var interrupted = false;
   var exited = false;
   Future<void>? stopping;
   void stop() =>
@@ -111,7 +112,13 @@ Future<int> runProcess(
   }
 
   final subscriptions = [
-    io.ProcessSignal.sigint.watch().listen((_) {}),
+    // The terminal sends Ctrl-C to the command as well, so rps only waits
+    // for it. On Windows a command whose output is read has a console of
+    // its own, which Ctrl-C does not reach.
+    io.ProcessSignal.sigint.watch().listen((_) {
+      interrupted = true;
+      if (io.Platform.isWindows && output != null) stop();
+    }),
     if (!io.Platform.isWindows)
       io.ProcessSignal.sigterm.watch().listen((_) => stop()),
   ];
@@ -122,6 +129,10 @@ Future<int> runProcess(
     if (!cancelled) {
       await Future.wait(finished)
           .timeout(const Duration(seconds: 1), onTimeout: () => const []);
+    }
+    // Windows has no exit code that tells of a command ended by Ctrl-C.
+    if (io.Platform.isWindows && interrupted && exitCode != 0) {
+      return ExitCodes.interrupted;
     }
     return exitCode < 0 ? 128 - exitCode : exitCode;
   } finally {
