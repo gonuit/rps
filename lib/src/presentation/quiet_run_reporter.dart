@@ -78,7 +78,7 @@ class QuietRunReporter implements RunReporter {
         ),
       );
     }
-    result.output.forEach(console.writeln);
+    result.output.forEach(console.writeOutput);
   }
 
   @override

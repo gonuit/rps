@@ -138,6 +138,10 @@ class Console implements StringSink {
   Object? _styled(Object? object) =>
       ansi ? object : removeAnsiEscapeSequences('$object');
 
+  /// Writes a [line] of the output of a command as it is, after [prefix].
+  void writeOutput(String line, {String prefix = ''}) =>
+      _sink.writeln('${_styled(prefix)}$line');
+
   /// Returns the visible length of [input] (excluding ANSI escape sequences).
   int visibleLength(String input) {
     return removeAnsiEscapeSequences(input).length;

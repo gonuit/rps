@@ -91,11 +91,11 @@ class ConsoleRunReporter implements RunReporter {
 
   @override
   void output(String line, {required RunBranch branch}) =>
-      console.writeln('${_prefix(branch)} $line');
+      console.writeOutput(line, prefix: '${_prefix(branch)} ');
 
   @override
   void errorOutput(String line, {required RunBranch branch}) =>
-      errors.writeln('${_prefix(branch)} $line');
+      errors.writeOutput(line, prefix: '${_prefix(branch)} ');
 
   @override
   void branchFailed(RunBranch branch, String message) =>

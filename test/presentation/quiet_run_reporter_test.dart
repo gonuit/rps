@@ -98,6 +98,15 @@ void main() {
       expect(lines(out)[2], '... 7 earlier lines are not shown.');
     });
 
+    test('prints the output of a command as it is', () {
+      start(['build'], 'make');
+      reporter.commandFailed(
+        _result(exitCode: 1, output: ['\x1B[31mred\x1B[0m']),
+      );
+
+      expect(lines(out).last, '\x1B[31mred\x1B[0m');
+    });
+
     test('numbers the steps of a script', () {
       start(['check'], 'dart format .', step: (1, 2));
       reporter.commandFinished(_result());
