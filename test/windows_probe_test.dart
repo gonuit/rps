@@ -5,59 +5,67 @@ import 'dart:io';
 
 import 'package:test/test.dart';
 
-const inner = r'''
-import 'dart:convert';
-import 'dart:io';
+const pubspec = r'''
+name: probe
+environment:
+  sdk: ^3.3.0
+scripts:
+  slow: Start-Sleep 60
+  par:
+    $parallel:
+      - Start-Sleep 60
+      - Start-Sleep 61
+  steps:
+    $steps:
+      - Start-Sleep 60
+      - Write-Output second-step
+''';
 
-Future<String> ps(String command) async {
-  final process = await Process.start('powershell', ['-Command', command]);
-  await process.stdin.close();
-  final out = await process.stdout.fold<List<int>>([], (a, b) => a..addAll(b));
-  await process.stderr.drain<void>();
-  await process.exitCode;
-  return out.map((b) => b.toRadixString(16).padLeft(2, '0')).join(' ');
+String script(String dart, String rps, String dir) => '''
+Add-Type -Namespace W -Name K -MemberDefinition @'
+[DllImport("kernel32.dll")] public static extern bool GenerateConsoleCtrlEvent(uint e, uint g);
+[DllImport("kernel32.dll")] public static extern bool SetConsoleCtrlHandler(IntPtr h, bool add);
+'@
+function Run(\$name, \$argList) {
+  \$before = @(Get-Process powershell -ErrorAction SilentlyContinue).Count
+  \$p = Start-Process -FilePath '$dart' -ArgumentList (@('$rps') + \$argList) -WorkingDirectory '$dir' -NoNewWindow -PassThru -RedirectStandardOutput "$dir\\\$name.out" -RedirectStandardError "$dir\\\$name.err"
+  \$h = \$p.Handle
+  Start-Sleep 12
+  \$during = @(Get-Process powershell -ErrorAction SilentlyContinue).Count
+  [W.K]::SetConsoleCtrlHandler([IntPtr]::Zero, \$true) | Out-Null
+  \$sent = [W.K]::GenerateConsoleCtrlEvent(0, 0)
+  \$watch = [Diagnostics.Stopwatch]::StartNew()
+  \$exited = \$p.WaitForExit(30000)
+  \$ms = \$watch.ElapsedMilliseconds
+  [W.K]::SetConsoleCtrlHandler([IntPtr]::Zero, \$false) | Out-Null
+  Start-Sleep 1
+  \$after = @(Get-Process powershell -ErrorAction SilentlyContinue).Count
+  "\$name sent=\$sent exited=\$exited afterMs=\$ms code=\$(\$p.ExitCode) powershells before=\$before during=\$during after=\$after" | Add-Content "$dir\\result.txt"
+  if (-not \$exited) { taskkill /T /F /PID \$p.Id | Out-Null }
 }
-
-Future<void> main(List<String> args) async {
-  final log = File(args[0]).openWrite();
-  log.writeln('hasTerminal stdout=${stdout.hasTerminal} stdin=${stdin.hasTerminal}');
-  final chcp = await Process.run('cmd', ['/c', 'chcp']);
-  log.writeln('chcp inside dart: ${chcp.stdout}'.trim());
-  log.writeln('plain  : ${await ps("Write-Output 'zażółć'")}');
-  log.writeln('cp     : ${await ps("[Console]::OutputEncoding.CodePage")}');
-  log.writeln('prefix : ${await ps("[Console]::OutputEncoding = [Text.Encoding]::UTF8; Write-Output 'zażółć'")}');
-  final chcp2 = await Process.run('cmd', ['/c', 'chcp']);
-  log.writeln('chcp inside dart after prefix: ${chcp2.stdout}'.trim());
-  await log.close();
-}
+Run 'slow' @('slow')
+Run 'quiet' @('--quiet', 'slow')
+Run 'par' @('par')
+Run 'steps' @('steps')
+"done" | Add-Content "$dir\\result.txt"
 ''';
 
 void main() {
-  test('probe console', () async {
+  test('probe ctrl-c', () async {
     final dir = Directory.systemTemp.createTempSync('probe');
-    File('${dir.path}\\inner.dart').writeAsStringSync(inner);
-    final dart = Platform.resolvedExecutable;
-    File('${dir.path}\\probe.cmd').writeAsStringSync([
-      '@echo off',
-      'chcp > "${dir.path}\\before.txt"',
-      '"$dart" "${dir.path}\\inner.dart" "${dir.path}\\dart.txt"',
-      'chcp > "${dir.path}\\after_dart.txt"',
-      'powershell -Command "[Console]::OutputEncoding = [Text.Encoding]::UTF8; Write-Output x" > "${dir.path}\\ps.txt"',
-      'chcp > "${dir.path}\\after_ps.txt"',
-      '',
-    ].join('\r\n'));
-    final result = await Process.run(
-      'cmd',
-      ['/c', 'start', '/wait', 'cmd', '/c', '${dir.path}\\probe.cmd'],
-    ).timeout(const Duration(minutes: 2));
+    File('${dir.path}\\pubspec.yaml').writeAsStringSync(pubspec);
+    final rps = '${Directory.current.path}\\bin\\rps.dart';
+    File('${dir.path}\\probe.ps1').writeAsStringSync(
+      script(Platform.resolvedExecutable, rps, dir.path),
+    );
+    final result = await Process.run('cmd', [
+      '/c', 'start', '/wait', 'powershell', '-ExecutionPolicy', 'Bypass',
+      '-File', '${dir.path}\\probe.ps1',
+    ]).timeout(const Duration(minutes: 6));
     print('PROBE start exit=${result.exitCode} err=${result.stderr}');
-    for (final name in ['before', 'dart', 'after_dart', 'after_ps']) {
-      final file = File('${dir.path}\\$name.txt');
-      print('PROBE $name: ${file.existsSync() ? file.readAsStringSync().trim() : 'MISSING'}');
+    for (final file in dir.listSync().whereType<File>()) {
+      if (file.path.endsWith('.yaml') || file.path.endsWith('.ps1')) continue;
+      print('PROBE ${file.uri.pathSegments.last}:\n${file.readAsStringSync().trim()}');
     }
-    // The same without a console of its own.
-    final direct = await Process.run(dart, ['${dir.path}\\inner.dart', '${dir.path}\\direct.txt']);
-    print('PROBE direct exit=${direct.exitCode} ${direct.stderr}');
-    print('PROBE direct: ${File('${dir.path}\\direct.txt').readAsStringSync().trim()}');
-  }, timeout: const Timeout(Duration(minutes: 4)));
+  }, timeout: const Timeout(Duration(minutes: 8)));
 }
