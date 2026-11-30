@@ -82,6 +82,21 @@ void main() {
       expect(arguments.last, contains(r'exit $LASTEXITCODE'));
     });
 
+    test('PowerShell writes UTF-8 when its output is captured', () {
+      const shell = PowerShell();
+
+      expect(
+        shell.arguments('echo hi', captured: true).last,
+        startsWith(
+            '[Console]::OutputEncoding = [Text.Encoding]::UTF8\necho hi\n'),
+      );
+      expect(shell.arguments('echo hi').last, isNot(contains('Encoding')));
+      expect(
+        const PosixShell().arguments('echo hi', captured: true),
+        equals(['-c', 'echo hi']),
+      );
+    });
+
     test('uses the configured interpreter', () {
       final zsh = Shell.of(UnixInterpreter.zsh, const FakePlatform());
       final powershell = Shell.of(

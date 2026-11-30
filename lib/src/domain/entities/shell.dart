@@ -31,7 +31,10 @@ sealed class Shell {
   String get executable;
 
   /// Arguments of [executable] that make it run [command].
-  List<String> arguments(String command);
+  ///
+  /// With [captured] the output of the command is read by rps instead of
+  /// going to the terminal.
+  List<String> arguments(String command, {bool captured = false});
 
   /// Quotes [argument] so the shell passes it to the command literally.
   String quote(String argument);
@@ -48,7 +51,8 @@ class PosixShell extends Shell {
   const PosixShell([this.executable = 'bash']);
 
   @override
-  List<String> arguments(String command) => ['-c', command];
+  List<String> arguments(String command, {bool captured = false}) =>
+      ['-c', command];
 
   @override
   String quote(String argument) {
@@ -72,8 +76,15 @@ class PowerShell extends Shell {
   @override
   String get executable => 'powershell';
 
+  // Without this PowerShell writes its own output to a pipe in the code
+  // page of the console, which loses the characters that are not in it.
+  static const _utf8 = '[Console]::OutputEncoding = [Text.Encoding]::UTF8';
+
   @override
-  List<String> arguments(String command) => ['-Command', '$command\n$_exit'];
+  List<String> arguments(String command, {bool captured = false}) => [
+        '-Command',
+        [if (captured) _utf8, command, _exit].join('\n'),
+      ];
 
   @override
   String quote(String argument) {
