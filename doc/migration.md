@@ -1,4 +1,4 @@
-# Migrating to rps 0.13
+# Migrating to rps 0.12
 
 This guide covers everything that changed since 0.11, the last stable release before the 0.12 betas. Most projects need no changes. Run `rps ls` after upgrading: it reports every script that needs attention.
 
@@ -13,7 +13,7 @@ scripts:
   greet: echo ${0}
 ```
 
-`rps greet "a b"` runs `echo 'a b'`. Before 0.13 it ran `echo a b`.
+`rps greet "a b"` runs `echo 'a b'`. Before 0.12 it ran `echo a b`.
 
 - Quotes written directly around a placeholder, `"${0}"` or `'${0}'`, keep working: they are replaced together with it.
 - A placeholder inside a longer quoted text, such as `"Hello ${0}"`, now gets its own quotes inside yours. Move it out of the quotes: `"Hello "${0}`.

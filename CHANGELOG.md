@@ -1,4 +1,4 @@
-## 0.13.0
+## 0.12.0-beta.2
 - Added `$steps`: a script can run several commands and references one after another and stops at the first one that fails.
 - Added `$parallel`: a script can run commands at the same time, with every line of the output labeled with its command.
   - When one command fails, the others are stopped.
