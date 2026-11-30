@@ -1,4 +1,4 @@
-import 'package:rps/src/utils/environment.dart';
+import 'package:rps/src/rps.dart';
 
 class FakeEnvironment implements Environment {
   @override
@@ -17,6 +17,8 @@ class FakeEnvironment implements Environment {
   final bool assumeYes;
   @override
   final String? stateDirectory;
+  @override
+  final Map<String, String> variables;
 
   const FakeEnvironment({
     this.isCI = false,
@@ -27,5 +29,6 @@ class FakeEnvironment implements Environment {
     this.updateCheckDisabled = false,
     this.assumeYes = false,
     this.stateDirectory,
+    this.variables = const {},
   });
 }

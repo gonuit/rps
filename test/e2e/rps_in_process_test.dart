@@ -1,19 +1,18 @@
-import 'package:rps/src/rps.dart';
-import 'package:rps/src/cli/cli_runner.dart';
-import 'package:rps/src/update_check/clock.dart';
 import 'package:test/test.dart';
 
 import '../mocks/fake_environment.dart';
 import '../mocks/fake_executor.dart';
 import '../mocks/stream_sink_controller.dart';
 import 'shared_e2e_tests.dart';
+import 'package:rps/src/app.dart';
+import 'package:rps/src/rps.dart';
 
 Future<RpsResult> _runInProcess(List<String> args, {bool ci = false}) async {
   final stdoutSink = StreamSinkController();
   final stderrSink = StreamSinkController();
   final console = Console(sink: stdoutSink);
 
-  final exitCode = await runCli(
+  final exitCode = await runApp(
     args,
     console: console,
     errorSink: stderrSink,

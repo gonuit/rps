@@ -1,4 +1,4 @@
-import 'package:rps/src/utils/platform.dart';
+import 'package:rps/src/rps.dart';
 
 class FakePlatform implements Platform {
   @override

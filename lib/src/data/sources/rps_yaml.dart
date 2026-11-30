@@ -1,0 +1,54 @@
+import 'package:path/path.dart' as p;
+import 'package:rps/src/data/data.dart';
+import 'package:rps/src/domain/domain.dart';
+
+/// A script source implementation that loads scripts from the `rps.yaml` file.
+class RpsYaml implements ScriptsSource {
+  /// The expected filename.
+  static const filename = 'rps.yaml';
+
+  /// The parsed YAML data.
+  final RpsYamlModel data;
+
+  /// Whether scripts are defined in the file.
+  bool get hasScripts => data.scripts != null;
+
+  RpsYaml._(this.data);
+
+  /// Returns `true` if the `rps.yaml` file
+  /// is present in the provided [directoryPath].
+  static bool exists(
+    String directoryPath, {
+    required FileSystem fs,
+  }) {
+    final filePath = p.join(directoryPath, filename);
+    return fs.fileExists(filePath);
+  }
+
+  /// Loads and parses the rps.yaml from [directoryPath].
+  factory RpsYaml.load(
+    String directoryPath, {
+    required FileSystem fs,
+  }) {
+    final path = p.join(directoryPath, filename);
+    if (!fs.fileExists(path)) {
+      throw RpsConfigException(
+          'Cannot find the $filename file in $directoryPath.');
+    }
+    return RpsYaml._(
+      RpsYamlModel.fromYaml(
+        loadYamlMap(fs.readFile(path), path: path),
+        path: path,
+      ),
+    );
+  }
+
+  @override
+  dynamic getScripts() {
+    final scripts = data.scripts;
+    if (scripts == null) {
+      throw RpsConfigException('Missing scripts in the $filename file.');
+    }
+    return scripts;
+  }
+}

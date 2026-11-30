@@ -5,4 +5,4 @@
 /// Everything under `src` is internal and may change in any release.
 library;
 
-export 'src/cli/run_rps.dart' show runRps;
+export 'src/app.dart' show runRps;

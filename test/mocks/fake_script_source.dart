@@ -1,5 +1,5 @@
-import 'package:rps/src/rps.dart';
 import 'package:yaml/yaml.dart';
+import 'package:rps/src/rps.dart';
 
 class FakeScriptSource implements ScriptsSource {
   final String pubspecContent;

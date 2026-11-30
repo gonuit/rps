@@ -2,12 +2,11 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:json_schema/json_schema.dart';
-import 'package:rps/src/models/interpreter.dart';
-import 'package:rps/src/rps.dart';
 import 'package:test/test.dart';
 import 'package:yaml/yaml.dart';
 
 import '../mocks/fake_platform.dart';
+import 'package:rps/src/rps.dart';
 
 const _valid = {
   'a string': 'build: flutter build',

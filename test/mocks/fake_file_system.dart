@@ -1,6 +1,5 @@
 import 'dart:io' show FileSystemException;
-
-import 'package:rps/src/utils/file_system.dart';
+import 'package:rps/src/rps.dart';
 
 class FakeFileSystem implements FileSystem {
   final Map<String, String> files;
