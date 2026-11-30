@@ -20,12 +20,14 @@ scripts:
     Future<List<String>> execute(List<String> arguments) async {
       final executions = <String>[];
       final run = RunCommand(
-        getScriptsSource: () => FakeScriptSource(scripts),
+        parser: ScriptsParser(
+          source: FakeScriptSource(scripts),
+          platform: const FakePlatform(),
+        ),
         runner: consoleRunner(
           executor: FakeExecutor(executions: executions),
           console: Console(sink: StringBuffer()),
         ),
-        platform: const FakePlatform(),
       );
       await run.run(arguments);
       return executions;
@@ -73,13 +75,15 @@ scripts:
       executions = [];
       sink = StreamSinkController();
       return RunCommand(
-        getScriptsSource: () => FakeScriptSource(scripts),
+        parser: ScriptsParser(
+          source: FakeScriptSource(scripts),
+          platform: const FakePlatform(),
+        ),
         runner: consoleRunner(
           executor: FakeExecutor(exitCode: 1, executions: executions),
           console: Console(sink: sink, ansi: false),
           dryRun: true,
         ),
-        platform: const FakePlatform(),
       ).run(arguments);
     }
 

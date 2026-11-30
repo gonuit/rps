@@ -40,8 +40,10 @@ Future<(FakeExecutor, FakePrompt, String)> _select(
     ),
     console: console,
     prompt: prompt,
-    getScriptsSource: () => FakeScriptSource(scripts),
-    platform: const FakePlatform(),
+    parser: ScriptsParser(
+      source: FakeScriptSource(scripts),
+      platform: const FakePlatform(),
+    ),
   ).run();
   return (executor, prompt, output.toString());
 }
