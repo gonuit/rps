@@ -45,6 +45,9 @@ Future<ProcessResult> _runIn(
       ['${Directory.current.path}/bin/rps.dart', ...args],
       workingDirectory: directory.path,
       environment: {'CI': 'true', 'RPS_AGENT': '0', ...environment},
+      // rps writes UTF-8, whatever the code page of the system is.
+      stdoutEncoding: utf8,
+      stderrEncoding: utf8,
     );
     verify?.call(directory);
     return result;
