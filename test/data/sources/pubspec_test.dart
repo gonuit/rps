@@ -29,7 +29,7 @@ void main() {
       );
 
       final pubspec = Pubspec.load('/project', fs: fs);
-      final scripts = pubspec.getScripts();
+      final scripts = pubspec.getScripts() as Map;
 
       expect(scripts['test'], equals('echo "running tests"'));
     });

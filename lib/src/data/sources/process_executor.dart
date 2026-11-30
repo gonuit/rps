@@ -69,7 +69,7 @@ Future<int> runProcess(
   try {
     process = await io.Process.start(
       shell.executable,
-      shell.arguments(command),
+      shell.arguments(command, captured: output != null),
       environment: environment,
       workingDirectory: workingDirectory,
       mode: output == null

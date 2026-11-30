@@ -93,6 +93,18 @@ void main() {
       expect(errors, equals(['oops']));
     });
 
+    test('passes text outside of ASCII unchanged', () async {
+      final out = <String>[];
+      final code = await runProcess(
+        io.Platform.isWindows ? "Write-Output 'zażółć ✓'" : "echo 'zażółć ✓'",
+        shell: shell,
+        output: CommandOutput(onOutput: out.add, onError: (_) {}),
+      );
+
+      expect(code, equals(0));
+      expect(out, equals(['zażółć ✓']));
+    });
+
     test('does not wait after a command whose output has ended', () async {
       final watch = Stopwatch()..start();
       for (var run = 0; run < 3; run++) {

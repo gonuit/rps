@@ -44,7 +44,7 @@ class RpsYaml implements ScriptsSource {
   }
 
   @override
-  dynamic getScripts() {
+  Object getScripts() {
     final scripts = data.scripts;
     if (scripts == null) {
       throw RpsConfigException('Missing scripts in the $filename file.');

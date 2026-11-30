@@ -38,7 +38,10 @@ Future<int> runCli(
 
     // Read only when an action needs it, so help works with a broken file.
     late final project = projects.load(fs.currentDirectoryPath);
-    ScriptsSource getScriptSource() => project.scripts;
+    late final parser = ScriptsParser(
+      source: project.scripts,
+      platform: platform,
+    );
 
     final prompt = TerminalPrompt(out);
     final quiet = !arguments.dryRun &&
@@ -65,10 +68,7 @@ Future<int> runCli(
       case RpsAction.upgrade:
         await upgrade(out, createExecutor(Shell.of(null, platform)));
       case RpsAction.list:
-        await LsCommand(
-          getScriptsSource: getScriptSource,
-          platform: platform,
-        ).run(out, json: arguments.json);
+        LsCommand(parser: parser).run(out, json: arguments.json);
       case RpsAction.run when arguments.all:
         await WorkspaceScriptRunner(
           runner: runner,
@@ -78,11 +78,7 @@ Future<int> runCli(
           platform: platform,
         ).run(arguments.script);
       case RpsAction.run:
-        await RunCommand(
-          runner: runner,
-          getScriptsSource: getScriptSource,
-          platform: platform,
-        ).run(arguments.script);
+        await RunCommand(parser: parser, runner: runner).run(arguments.script);
       case RpsAction.select:
         if (unattended) {
           throw RpsUsageException('No command has been matched.');
@@ -91,8 +87,7 @@ Future<int> runCli(
             runner: runner,
             console: out,
             prompt: prompt,
-            getScriptsSource: getScriptSource,
-            platform: platform,
+            parser: parser,
           ).run();
         } else {
           printHelp(out);

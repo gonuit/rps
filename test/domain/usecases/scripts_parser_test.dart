@@ -58,12 +58,14 @@ void main() {
 
   group('run command', () {
     final run = RunCommand(
-      getScriptsSource: () => FakeScriptSource(mockedPubspecYaml),
+      parser: ScriptsParser(
+        source: FakeScriptSource(mockedPubspecYaml),
+        platform: const FakePlatform(),
+      ),
       runner: consoleRunner(
         executor: FakeExecutor(executions: executions),
         console: Console(sink: consoleSink),
       ),
-      platform: const FakePlatform(),
     );
 
     test('Correctly executes command', () async {

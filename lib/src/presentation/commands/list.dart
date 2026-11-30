@@ -1,24 +1,17 @@
-import 'dart:async';
 import 'dart:convert';
 import 'package:rps/src/domain/domain.dart';
 import 'package:rps/src/presentation/presentation.dart';
 
 /// The `ls` command that lists all available scripts.
 class LsCommand {
-  final FutureOr<ScriptsSource> Function() _getScriptsSource;
-  final Platform _platform;
+  /// Knows the scripts of the project.
+  final ScriptsParser parser;
 
   /// Creates an [LsCommand].
-  LsCommand({
-    required FutureOr<ScriptsSource> Function() getScriptsSource,
-    required Platform platform,
-  })  : _getScriptsSource = getScriptsSource,
-        _platform = platform;
+  LsCommand({required this.parser});
 
   /// Prints the scripts to [console], as JSON when [json] is set.
-  Future<void> run(Console console, {bool json = false}) async {
-    final source = await _getScriptsSource();
-    final parser = ScriptsParser(source: source, platform: _platform);
+  void run(Console console, {bool json = false}) {
     final commands = parser.listScripts();
     if (json) {
       console.writeln(

@@ -31,8 +31,8 @@ class Pubspec implements ScriptsSource {
   }
 
   @override
-  dynamic getScripts() {
-    dynamic scripts = parsed['scripts'];
+  Object getScripts() {
+    final Object? scripts = parsed['scripts'];
     if (scripts == null) {
       throw RpsConfigException(
           'Missing "scripts" field in the $filename file.');

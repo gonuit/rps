@@ -1,10 +1,10 @@
-import 'dart:async';
 import 'package:rps/src/domain/domain.dart';
 import 'package:rps/src/presentation/presentation.dart';
 
 /// Command that presents an interactive script selection menu.
 class ScriptSelectionCommand {
-  final FutureOr<ScriptsSource> Function() _getScriptsSource;
+  /// Knows the scripts of the project.
+  final ScriptsParser parser;
 
   /// Runs the commands of the selected script.
   final ScriptRunner runner;
@@ -15,22 +15,16 @@ class ScriptSelectionCommand {
   /// Asks for the script and its arguments.
   final Prompt prompt;
 
-  final Platform _platform;
-
   /// Creates a [ScriptSelectionCommand].
   ScriptSelectionCommand({
     required this.runner,
     required this.console,
     required this.prompt,
-    required FutureOr<ScriptsSource> Function() getScriptsSource,
-    required Platform platform,
-  })  : _getScriptsSource = getScriptsSource,
-        _platform = platform;
+    required this.parser,
+  });
 
   /// Asks for a script and its arguments, then runs it.
   Future<void> run() async {
-    final source = await _getScriptsSource();
-    final parser = ScriptsParser(source: source, platform: _platform);
     final commands = parser.listScripts();
 
     if (commands.isEmpty) {
@@ -68,11 +62,7 @@ class ScriptSelectionCommand {
       ...arguments,
     ];
 
-    await RunCommand(
-      runner: runner,
-      getScriptsSource: () => source,
-      platform: _platform,
-    ).run(runCommandArguments);
+    await RunCommand(parser: parser, runner: runner).run(runCommandArguments);
   }
 }
 

@@ -106,14 +106,20 @@ class ScriptsParser {
     }
   }
 
-  /// Whether a script or a group exists under the given [keys].
-  bool contains(List<String> keys) {
+  // The script or group at [keys]. With [acceptsArguments] a script ends
+  // the path and the keys after it are its arguments.
+  ScriptNode? _find(List<String> keys, {required bool acceptsArguments}) {
     ScriptNode? node = _root;
     for (final key in keys) {
-      node = node is ScriptGroup ? node.children[key] : null;
+      if (node is! ScriptGroup) return acceptsArguments ? node : null;
+      node = node.children[key];
     }
-    return node != null;
+    return node;
   }
+
+  /// Whether a script or a group exists under the given [keys].
+  bool contains(List<String> keys) =>
+      _find(keys, acceptsArguments: false) != null;
 
   /// Returns [arguments] without the name of the `run` command, unless it
   /// is the first key of a script.
@@ -127,14 +133,8 @@ class ScriptsParser {
   }
 
   /// Whether [arguments] start with the path of a script or a group.
-  bool defines(List<String> arguments) {
-    ScriptNode? node = _root;
-    for (final key in arguments) {
-      if (node is! ScriptGroup) break;
-      node = node.children[key];
-    }
-    return node != null;
-  }
+  bool defines(List<String> arguments) =>
+      _find(arguments, acceptsArguments: true) != null;
 
   /// Resolves [arguments] into an ordered list of execution events.
   List<ExecutionEvent> resolve(List<String> arguments) {

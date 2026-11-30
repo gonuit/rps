@@ -59,9 +59,11 @@ Future<StreamSinkController> _ls({
   String scripts = _scripts,
 }) async {
   final sink = StreamSinkController();
-  await LsCommand(
-    getScriptsSource: () => FakeScriptSource(scripts),
-    platform: const FakePlatform(),
+  LsCommand(
+    parser: ScriptsParser(
+      source: FakeScriptSource(scripts),
+      platform: const FakePlatform(),
+    ),
   ).run(Console(sink: sink, ansi: false), json: json);
   return sink;
 }
@@ -212,9 +214,11 @@ void main() {
 
     test('prints an empty list as JSON when there are no scripts', () async {
       final sink = StreamSinkController();
-      await LsCommand(
-        getScriptsSource: () => FakeScriptSource('scripts: {}'),
-        platform: const FakePlatform(),
+      LsCommand(
+        parser: ScriptsParser(
+          source: FakeScriptSource('scripts: {}'),
+          platform: const FakePlatform(),
+        ),
       ).run(Console(sink: sink), json: true);
 
       expect(jsonDecode(sink.lines.join('\n')), equals({'scripts': []}));
