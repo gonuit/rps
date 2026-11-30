@@ -25,6 +25,8 @@
 - `rps ls` starts with `Scripts:` instead of `Commands:`.
 - `rps run` now runs the `$before` and `$after` hooks defined next to the `run` script, as `rps run run` did.
 - With the input redirected from `/dev/null` rps no longer shows the menu or asks for a confirmation that nobody can answer.
+- A terminate signal sent to rps stops the script together with everything it started. What still runs after 5 seconds is killed.
+- On Windows a script stopped with Ctrl-C exits with `130`, as on the other systems. Previously it was `1`.
 - Added `--quiet` (`-q`, `RPS_QUIET=1`): a command that succeeds prints one line, a command that fails prints the end of its output and the path of a file with all of it.
 - AI coding agents are recognized by the environment variables they set (`AI_AGENT`, `AGENT`, `CLAUDECODE`, Codex and Cursor). For an agent there is no menu, no update notice and no colors, and the output is quiet. `--no-quiet` or `RPS_QUIET=0` brings the full output back, `RPS_AGENT=0` or `1` overrides the detection.
 - A command of `$parallel` no longer takes a second longer than it needs.

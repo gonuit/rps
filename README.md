@@ -546,6 +546,8 @@ rps checks for a new version once a day and shows a notice when one is available
 
 rps stops at the first command that fails. A script can itself exit with `1`, `64` or `78`; the error message on stderr tells the two cases apart.
 
+Ctrl-C goes to the running script, and rps waits for it to end. A terminate signal sent to rps is passed on to the script and to everything it started; what still runs after 5 seconds is killed.
+
 ## 🧊 Stability
 
 rps is a command line tool. These parts are stable and change only in a new major version:
