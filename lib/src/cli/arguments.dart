@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:args/args.dart';
 import 'package:rps/src/rps.dart';
 
@@ -87,14 +89,50 @@ class RpsArguments {
     ..addCommand(
       _ls,
       ArgParser()
-        ..addFlag(_json, negatable: false)
-        ..addFlag(_noColor, negatable: false),
+        ..addFlag(
+          _json,
+          negatable: false,
+          help: 'Prints the scripts as JSON, for other programs.',
+        )
+        ..addFlag(_noColor, negatable: false, hide: true),
     )
     ..addCommand(_run, _withFlags(ArgParser(allowTrailingOptions: false)));
 
+  // What follows the name of a command, and what the command does.
+  static const _commands = {
+    _ls: ('[options]', 'Lists all scripts.'),
+    _run: (
+      '[options] <script> [arguments]',
+      'Runs a script from pubspec.yaml or rps.yaml. "run" can be omitted.',
+    ),
+  };
+
+  static String _indent(String text, String indent) =>
+      text.split('\n').map((line) => '$indent$line').join('\n');
+
+  /// The ways rps can be called, for the help text.
+  static String get synopsis => [
+        '  rps [options] <script> [arguments]',
+        for (final name in _parser.commands.keys)
+          '  rps $name ${_commands[name]!.$1}',
+      ].join('\n');
+
   /// Description of the options, for the help text.
-  static String get optionsUsage =>
-      _parser.usage.split('\n').map((line) => '  $line').join('\n');
+  static String get optionsUsage => _indent(_parser.usage, '  ');
+
+  /// Description of the commands and their own options, for the help text.
+  static String get commandsUsage {
+    final width = _parser.commands.keys.map((name) => name.length).reduce(max);
+    return [
+      for (final MapEntry(key: name, value: command)
+          in _parser.commands.entries) ...[
+        '  ${name.padRight(width)}   ${_commands[name]!.$2}',
+        // Options shared with rps itself are listed once, above.
+        if (command.options.keys.any((o) => !_parser.options.containsKey(o)))
+          _indent(command.usage, ' ' * (width + 5)),
+      ],
+    ].join('\n');
+  }
 
   /// What rps is asked to do.
   final RpsAction action;

@@ -1,34 +1,35 @@
-import 'package:rps/src/rps.dart';
+import 'dart:math';
+
 import 'package:rps/src/cli/arguments.dart';
+import 'package:rps/src/rps.dart';
+import 'package:rps/src/utils/environment.dart';
 import 'package:rps/src/version.dart';
 
-/// Prints usage information.
+/// Prints usage information, built from the definitions of the options,
+/// commands and environment variables.
 void printHelp(Console console) {
+  const variables = EnvironmentVariable.values;
+  final width = variables.map((variable) => variable.key.length).reduce(max);
   console
     ..writeln(
-        '${bold('Run Pubspec Script')} (${boldGreen('rps')}) ${bold('v$rpsVersion')}')
+      '${bold('Run Pubspec Script')} (${boldGreen('rps')}) '
+      '${bold('v$rpsVersion')}',
+    )
     ..writeln()
     ..writeln('${bold('Usage')}:')
-    ..writeln('  rps [options] <script> [arguments]')
-    ..writeln('  rps [options] run <script> [arguments]')
-    ..writeln('  rps --all [options] <script> [arguments]')
-    ..writeln('  rps ls [--json]')
+    ..writeln(RpsArguments.synopsis)
+    ..writeln('  Call without arguments to select a script to run.')
     ..writeln()
     ..writeln('${bold('Options')}:')
     ..writeln(RpsArguments.optionsUsage)
     ..writeln()
     ..writeln('${bold('Commands')}:')
-    ..writeln('  Call without arguments to select a script to run.')
-    ..writeln('  ls [--json]                List all scripts. '
-        'Add --json for machine-readable output.')
-    ..writeln('  run <script> [arguments]   Run a script from pubspec.yaml '
-        'or rps.yaml. "run" can be omitted.')
+    ..writeln(RpsArguments.commandsUsage)
     ..writeln()
-    ..writeln('${bold('Environment')}:')
-    ..writeln('  RPS_YES=1                  Same as --yes.')
-    ..writeln('  NO_COLOR=1                 Same as --no-color.')
-    ..writeln('  RPS_NO_UPDATE_CHECK=1      Turns the update check off.')
-    ..writeln('  CI=1                       Turns the menu and the update '
-        'check off.')
-    ..writeln();
+    ..writeln('${bold('Environment')}:');
+  for (final variable in variables) {
+    console.writeln('  ${'${variable.key}=1'.padRight(width + 2)}   '
+        '${variable.help}');
+  }
+  console.writeln();
 }

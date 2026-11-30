@@ -1,5 +1,31 @@
 import 'dart:io';
 
+/// Environment variables that rps reads.
+enum EnvironmentVariable {
+  /// Confirms scripts without asking.
+  yes('RPS_YES', 'Same as --yes.'),
+
+  /// Disables colors.
+  noColor('NO_COLOR', 'Same as --no-color.'),
+
+  /// Turns the update check off.
+  noUpdateCheck('RPS_NO_UPDATE_CHECK', 'Turns the update check off.'),
+
+  /// Set by CI systems.
+  ci('CI', 'Turns the menu and the update check off.');
+
+  /// The name of the variable.
+  final String key;
+
+  /// What setting it does, for the help text.
+  final String help;
+
+  const EnvironmentVariable(this.key, this.help);
+
+  /// The value of the variable in this process, if set.
+  String? get value => Platform.environment[key];
+}
+
 /// Provides information about the runtime environment.
 abstract interface class Environment {
   /// Whether the process is running in a CI environment.
@@ -43,18 +69,18 @@ class SystemEnvironment implements Environment {
 
   @override
   bool get noColor =>
-      isNoColorValue(Platform.environment['NO_COLOR']) ||
+      isNoColorValue(EnvironmentVariable.noColor.value) ||
       Platform.environment['TERM'] == 'dumb';
 
   @override
   bool get updateCheckDisabled =>
-      isCIValue(Platform.environment['RPS_NO_UPDATE_CHECK']);
+      isCIValue(EnvironmentVariable.noUpdateCheck.value);
 
   @override
-  bool get assumeYes => isCIValue(Platform.environment['RPS_YES']);
+  bool get assumeYes => isCIValue(EnvironmentVariable.yes.value);
 
   @override
-  bool get isCI => isCIValue(Platform.environment['CI']);
+  bool get isCI => isCIValue(EnvironmentVariable.ci.value);
 
   @override
   String? get stateDirectory => stateDirectoryOf(

@@ -166,6 +166,15 @@ void main() {
       expect(RpsArguments.optionsUsage, contains('--dry-run'));
       expect(RpsArguments.optionsUsage, contains('--no-color'));
     });
+
+    test('describes every command and its own options', () {
+      expect(RpsArguments.synopsis, contains('rps ls [options]'));
+      expect(RpsArguments.synopsis, contains('rps run [options] <script>'));
+      expect(RpsArguments.commandsUsage, contains('Lists all scripts.'));
+      expect(RpsArguments.commandsUsage, contains('--json'));
+      expect(RpsArguments.commandsUsage, contains('"run" can be omitted'));
+      expect(RpsArguments.commandsUsage, isNot(contains('--dry-run')));
+    });
   });
 
   group('RpsArguments.disablesColor', () {
