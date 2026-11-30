@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
 
+import 'package:rps/src/cli/models/script_list_dto.dart';
 import 'package:rps/src/rps.dart';
 
 /// The `ls` command that lists all available scripts.
@@ -21,41 +22,10 @@ class LsCommand {
     final parser = ScriptsParser(source: source, platform: _platform);
     final commands = parser.listScripts();
     if (json) {
-      console.writeln(const JsonEncoder.withIndent('  ').convert({
-        'scripts': [
-          for (final command in commands)
-            {
-              'path': command.path,
-              'command': command.command,
-              'description': command.description,
-              'arguments': [
-                for (final argument in command.commandArguments)
-                  {
-                    'name': argument.name,
-                    'index': argument.index,
-                    'option': null,
-                    'required': true,
-                    'default': null,
-                  },
-                for (final argument in command.declaredArguments)
-                  {
-                    'name': argument.name,
-                    'index': null,
-                    'option': '--${argument.name}',
-                    'required': argument.isRequired,
-                    'default': argument.defaultValue,
-                  },
-              ],
-              'steps': command.steps,
-              'parallel': command.parallel,
-              'cwd': command.workingDirectory,
-              'env': command.environment.keys.toList(),
-              'envFiles': command.envFiles,
-              'confirm': command.confirmation,
-              'errors': command.errors,
-            },
-        ],
-      }));
+      console.writeln(
+        const JsonEncoder.withIndent('  ')
+            .convert(ScriptListDto.from(commands)),
+      );
       return;
     }
     if (commands.isNotEmpty) {
