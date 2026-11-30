@@ -12,7 +12,16 @@ class SystemEnvironment implements Environment {
   Map<String, String> get variables => io.Platform.environment;
 
   @override
-  bool get hasTerminal => io.stdin.hasTerminal;
+  bool get hasTerminal {
+    if (!io.stdin.hasTerminal) return false;
+    // Dart reports other devices, such as /dev/null, as terminals too.
+    try {
+      io.stdin.echoMode;
+      return true;
+    } on io.StdinException {
+      return false;
+    }
+  }
 
   @override
   bool get stdoutHasTerminal => io.stdout.hasTerminal;
