@@ -9,8 +9,7 @@ Future<RpsResult> _runProcess(List<String> args, {bool ci = false}) async {
   final result = await Process.run(
     'dart',
     ['run', 'bin/rps.dart', ...args],
-    // Results must not depend on whether an agent runs the tests.
-    environment: {'RPS_AGENT': '0', if (ci) 'CI': 'true'},
+    environment: {..._neutral, if (ci) 'CI': 'true'},
   );
   return RpsResult(
     exitCode: result.exitCode,
@@ -18,6 +17,14 @@ Future<RpsResult> _runProcess(List<String> args, {bool ci = false}) async {
     stderr: result.stderr as String,
   );
 }
+
+// Results must not depend on who runs the tests and how their shell is set.
+const _neutral = {
+  'RPS_AGENT': '0',
+  'RPS_QUIET': '',
+  'RPS_YES': '',
+  'NO_COLOR': '',
+};
 
 String _forwardSlashes(String path) => path.replaceAll(r'\', '/');
 
@@ -44,7 +51,7 @@ Future<ProcessResult> _runIn(
       Platform.resolvedExecutable,
       ['${Directory.current.path}/bin/rps.dart', ...args],
       workingDirectory: directory.path,
-      environment: {'CI': 'true', 'RPS_AGENT': '0', ...environment},
+      environment: {'CI': 'true', ..._neutral, ...environment},
       // rps writes UTF-8, whatever the code page of the system is.
       stdoutEncoding: utf8,
       stderrEncoding: utf8,
