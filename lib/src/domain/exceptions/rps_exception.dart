@@ -28,14 +28,8 @@ class RpsException implements Exception {
   /// Human-readable error message.
   final String message;
 
-  /// Optional underlying exception.
-  final Exception? error;
-
-  /// Optional stack trace from the underlying error.
-  final StackTrace? stackTrace;
-
   /// Creates an [RpsException].
-  RpsException(this.message, [this.error, this.stackTrace]);
+  RpsException(this.message);
 
   /// Exit code of rps when it ends with this exception.
   int get exitCode => ExitCodes.error;
@@ -64,7 +58,7 @@ class RpsUsageException extends RpsException {
 /// A problem in the `pubspec.yaml` or `rps.yaml` file.
 class RpsConfigException extends RpsException {
   /// Creates an [RpsConfigException].
-  RpsConfigException(super.message, [super.error, super.stackTrace]);
+  RpsConfigException(super.message);
 
   @override
   int get exitCode => ExitCodes.config;

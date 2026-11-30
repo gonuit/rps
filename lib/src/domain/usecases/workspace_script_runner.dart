@@ -24,7 +24,7 @@ class WorkspaceScriptRunner {
   })  : _workspace = workspace,
         _platform = platform;
 
-  List<ExecutionEvent>? _resolveNode(
+  List<ExecutionEvent>? _resolve(
     WorkspacePackage package,
     List<String> arguments,
   ) {
@@ -48,7 +48,7 @@ class WorkspaceScriptRunner {
     final plans = <(WorkspacePackage, List<ExecutionEvent>)>[];
     for (final package in _workspace.packages) {
       try {
-        final events = _resolveNode(package, arguments);
+        final events = _resolve(package, arguments);
         if (events == null) continue;
         runner.validate(events);
         plans.add((package, events));

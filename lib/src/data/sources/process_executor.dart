@@ -47,11 +47,9 @@ Future<int> runProcess(
           ? io.ProcessStartMode.inheritStdio
           : io.ProcessStartMode.normal,
     );
-  } on io.ProcessException catch (err, st) {
+  } on io.ProcessException catch (err) {
     throw RpsException(
       'Cannot start the "${shell.executable}" interpreter. ${err.message}',
-      err,
-      st,
     );
   }
 

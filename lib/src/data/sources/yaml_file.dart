@@ -8,15 +8,13 @@ Map<dynamic, dynamic> loadYamlMap(String content, {required String path}) {
   final dynamic parsed;
   try {
     parsed = loadYaml(content);
-  } on YamlException catch (err, st) {
+  } on YamlException catch (err) {
     final start = err.span?.start;
     final position = start == null
         ? ''
         : ' (line ${start.line + 1}, column ${start.column + 1})';
     throw RpsConfigException(
       'The $path file is not valid YAML$position: ${err.message}',
-      err,
-      st,
     );
   }
   if (parsed == null) return const {};
