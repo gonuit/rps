@@ -57,18 +57,21 @@ Future<int> runProcess(
 
   var cancelled = false;
   final lines = <StreamSubscription<String>>[];
+  // Taken when listening starts: a stream that has already ended would
+  // never complete a future asked for later.
+  final finished = <Future<void>>[];
   if (output != null) {
     process.stdin.close().ignore();
     for (final (stream, onLine) in [
       (process.stdout, output.onOutput),
       (process.stderr, output.onError),
     ]) {
-      lines.add(
-        stream
-            .transform(const Utf8Decoder(allowMalformed: true))
-            .transform(const LineSplitter())
-            .listen(onLine),
-      );
+      final subscription = stream
+          .transform(const Utf8Decoder(allowMalformed: true))
+          .transform(const LineSplitter())
+          .listen(onLine);
+      lines.add(subscription);
+      finished.add(subscription.asFuture<void>());
     }
     output.cancelled?.then((_) {
       cancelled = true;
@@ -84,7 +87,7 @@ Future<int> runProcess(
   try {
     final exitCode = await process.exitCode;
     if (!cancelled) {
-      await Future.wait(lines.map((line) => line.asFuture<void>()))
+      await Future.wait(finished)
           .timeout(const Duration(seconds: 1), onTimeout: () => const []);
     }
     return exitCode < 0 ? 128 - exitCode : exitCode;

@@ -93,6 +93,20 @@ void main() {
       expect(errors, equals(['oops']));
     });
 
+    test('does not wait after a command whose output has ended', () async {
+      final watch = Stopwatch()..start();
+      for (var run = 0; run < 3; run++) {
+        await runProcess(
+          'echo done',
+          shell: shell,
+          output: CommandOutput(onOutput: (_) {}, onError: (_) {}),
+        );
+      }
+
+      // Every run used to take a second longer than the command.
+      expect(watch.elapsed, lessThan(const Duration(seconds: 3)));
+    });
+
     test('stops the command when it is cancelled', () async {
       final cancel = Completer<void>();
       final out = <String>[];
