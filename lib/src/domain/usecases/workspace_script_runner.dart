@@ -111,9 +111,9 @@ class WorkspaceScriptRunner {
         runner.reporter.packageFailed(error.message);
         failed.add(package.name);
         exitCode ??= error.exitCode;
-        // An interrupted run does not go on to the next package.
-        final interrupted = error.exitCode == ExitCodes.interrupted;
-        if (continueOnError && !interrupted) continue;
+        // A run that was told to stop does not go on to the next package.
+        final stopped = ExitCodes.isStopped(error.exitCode);
+        if (continueOnError && !stopped) continue;
         notRun = [for (final (rest, _) in plans.skip(index + 1)) rest.name];
         break;
       }

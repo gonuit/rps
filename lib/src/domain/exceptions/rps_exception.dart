@@ -12,6 +12,13 @@ abstract final class ExitCodes {
   /// A script stopped with Ctrl-C.
   static const interrupted = 130;
 
+  /// A script stopped with the terminate signal.
+  static const terminated = 143;
+
+  /// Whether [exitCode] is the one of a script that was told to stop.
+  static bool isStopped(int exitCode) =>
+      exitCode == interrupted || exitCode == terminated;
+
   /// The reader of the output closed it, as in `rps ls | head -1`.
   static const closedOutput = 141;
 }

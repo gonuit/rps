@@ -181,17 +181,26 @@ void main() {
       expect(run.errors.toString(), contains('[app ] Error!'));
     });
 
-    test('stops after an interrupted package even with continueOnError',
-        () async {
-      final run =
-          _Run(FakeExecutor(exitCode: 130), StringBuffer(), StringBuffer());
+    for (final (signal, exitCode) in const [
+      ('Ctrl-C', 130),
+      ('SIGTERM', 143)
+    ]) {
+      test(
+          'stops after a package stopped with $signal even with '
+          'continueOnError', () async {
+        final run = _Run(
+          FakeExecutor(exitCode: exitCode),
+          StringBuffer(),
+          StringBuffer(),
+        );
 
-      await expectLater(
-        _run(['test', 'x'], continueOnError: true, into: run),
-        throwsA(isA<ScriptFailedException>()),
-      );
-      expect(run.executor.executions, equals(['echo core x']));
-    });
+        await expectLater(
+          _run(['test', 'x'], continueOnError: true, into: run),
+          throwsA(isA<ScriptFailedException>()),
+        );
+        expect(run.executor.executions, equals(['echo core x']));
+      });
+    }
 
     test('runs nothing when a package has a broken script', () async {
       final run = _Run(FakeExecutor(), StringBuffer(), StringBuffer());
