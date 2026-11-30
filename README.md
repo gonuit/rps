@@ -539,7 +539,9 @@ rps checks for a new version once a day and shows a notice when one is available
 | `64`  | The script does not exist, the path is incomplete, an argument is missing or not accepted, an option is unknown, or a script needs `--yes`.     |
 | `78`  | Configuration problem: `pubspec.yaml` or `rps.yaml` is missing or invalid, there is no `scripts` key, a script is defined incorrectly, or `--all` is used outside of a workspace. |
 | `1`   | Any other rps error, or a [confirmation](#-confirmation) that was declined.                                                                    |
-| other | The exit code of the failed script or hook, passed through unchanged.                                                                          |
+| `130` | The script was stopped with Ctrl-C.                                                                                                            |
+| `141` | The reader of the output closed it, as in `rps ls \| head -1`.                                                                                 |
+| other | The exit code of the failed script or hook, passed through unchanged. A command ended by a signal exits with `128` plus the signal number.     |
 
 rps stops at the first command that fails. A script can itself exit with `1`, `64` or `78`; the error message on stderr tells the two cases apart.
 
@@ -613,8 +615,7 @@ name: my_great_app
 version: 1.0.0
 
 scripts:
-  # run is a default script. To use it, simply type
-  # in the command line: "rps" - that's all!
+  # run is the default script: "rps run" starts it
   run: "flutter run -t lib/main_development.dart --flavor development"
   # you can define more commands like this: "rps gen"
   gen: "dart run build_runner watch --delete-conflicting-outputs"
