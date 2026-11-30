@@ -570,9 +570,11 @@ rps works without a terminal, so coding agents and other tools can use it the sa
 
 ### Agents are detected
 
-rps recognizes that an AI coding agent started it by the environment variables the agent sets: `AI_AGENT`, `AGENT`, `CLAUDECODE`, `REPL_ID`, `CODEX_CI`, `CODEX_THREAD_ID`, or `CURSOR_EXTENSION_HOST_ROLE=agent-exec`. For an agent, also in a terminal emulator, there is no menu, no update notice and no colors, and the output is [quiet](#quiet-output).
+rps recognizes that an AI coding agent started it by the environment variables the agent sets: `AI_AGENT`, `AGENT`, `CLAUDECODE`, `CODEX_CI`, `CODEX_THREAD_ID`, or `CURSOR_EXTENSION_HOST_ROLE=agent-exec`. For an agent, also in a terminal emulator, there is no menu, no update notice and no colors, and the output is [quiet](#quiet-output).
 
 Set `RPS_AGENT=1` for an agent that rps does not recognize, or `RPS_AGENT=0` to be treated as a person.
+
+The switches of rps (`RPS_AGENT`, `RPS_QUIET`, `RPS_YES`) are turned on with `1`, `true`, `yes` or `on` and off with `0`, `false`, `no` or `off`. Any other value is ignored.
 
 ### Quiet output
 

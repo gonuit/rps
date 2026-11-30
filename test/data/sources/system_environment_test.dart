@@ -22,7 +22,6 @@ void main() {
         'AI_AGENT',
         'AGENT',
         'CLAUDECODE',
-        'REPL_ID',
         'CODEX_CI',
         'CODEX_THREAD_ID',
       ]) {
@@ -56,6 +55,31 @@ void main() {
         isFalse,
       );
       expect(SystemEnvironment.isAgentIn(const {'RPS_AGENT': '1'}), isTrue);
+    });
+
+    test('a variable of the whole workspace does not mark an agent', () {
+      expect(SystemEnvironment.isAgentIn(const {'REPL_ID': 'a1b2'}), isFalse);
+    });
+
+    test('switchValue reads on and off and ignores anything else', () {
+      for (final on in const ['1', 'true', 'TRUE', 'yes', 'on', ' 1 ']) {
+        expect(SystemEnvironment.switchValue(on), isTrue, reason: on);
+      }
+      for (final off in const ['0', 'false', 'no', 'Off']) {
+        expect(SystemEnvironment.switchValue(off), isFalse, reason: off);
+      }
+      for (final other in const [null, '', ' ', 'maybe', '2']) {
+        expect(SystemEnvironment.switchValue(other), isNull);
+      }
+    });
+
+    test('a mistyped RPS_AGENT leaves the detection as it is', () {
+      expect(
+        SystemEnvironment.isAgentIn(
+          const {'CLAUDECODE': '1', 'RPS_AGENT': 'nope'},
+        ),
+        isTrue,
+      );
     });
 
     test('isNoColorValue treats any non-empty value as set', () {

@@ -23,23 +23,20 @@ class SystemEnvironment implements Environment {
   @override
   bool get noColor =>
       isNoColorValue(_value(EnvironmentVariable.noColor)) ||
-      io.Platform.environment['TERM'] == 'dumb';
+      variables['TERM'] == 'dumb';
 
   @override
   bool get updateCheckDisabled =>
       isCIValue(_value(EnvironmentVariable.noUpdateCheck));
 
   @override
-  bool get assumeYes => isCIValue(_value(EnvironmentVariable.yes));
+  bool get assumeYes => switchValue(_value(EnvironmentVariable.yes)) ?? false;
 
   @override
   bool get isAgent => isAgentIn(variables);
 
   @override
-  bool? get quiet {
-    final value = _value(EnvironmentVariable.quiet);
-    return value == null || value.isEmpty ? null : isCIValue(value);
-  }
+  bool? get quiet => switchValue(_value(EnvironmentVariable.quiet));
 
   @override
   bool get isCI => isCIValue(_value(EnvironmentVariable.ci));
@@ -76,13 +73,12 @@ class SystemEnvironment implements Environment {
     return isWindows ? '$base\\rps' : '$base/rps';
   }
 
-  // Set by Claude Code, Replit and Codex, or by any agent that follows the
+  // Set by Claude Code and Codex, or by any agent that follows the
   // `AI_AGENT` or `AGENT` convention.
   static const _agentVariables = [
     'AI_AGENT',
     'AGENT',
     'CLAUDECODE',
-    'REPL_ID',
     'CODEX_CI',
     'CODEX_THREAD_ID',
   ];
@@ -91,10 +87,22 @@ class SystemEnvironment implements Environment {
   ///
   /// `RPS_AGENT` overrides the detection.
   static bool isAgentIn(Map<String, String> environment) {
-    final override = environment[EnvironmentVariable.agent.key];
-    if (override != null && override.isNotEmpty) return isCIValue(override);
+    final override = switchValue(environment[EnvironmentVariable.agent.key]);
+    if (override != null) return override;
     return _agentVariables.any((name) => isCIValue(environment[name])) ||
         environment['CURSOR_EXTENSION_HOST_ROLE'] == 'agent-exec';
+  }
+
+  /// Reads [value] of a switch of rps, such as `RPS_YES`.
+  ///
+  /// Returns `null` for a value that is neither on nor off, so a mistyped
+  /// value never turns anything on.
+  static bool? switchValue(String? value) {
+    return switch (value?.trim().toLowerCase()) {
+      '1' || 'true' || 'yes' || 'on' => true,
+      '0' || 'false' || 'no' || 'off' => false,
+      _ => null,
+    };
   }
 
   /// Whether [value] of an on/off variable such as `CI` turns it on.
